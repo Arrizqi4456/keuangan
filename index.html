@@ -1,0 +1,3544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KasKu Cloud — Pencatat Keuangan 2 User</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+    .dot-pulse {
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- =========================================================
+       HALAMAN LOGIN (Tampil jika belum masuk akun)
+  ========================================================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10 animate-slide-up">
+      <!-- Header Kartu Login -->
+      <div class="bg-gradient-to-br from-emerald-800 to-slate-900 px-6 py-7 text-white text-center relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-emerald-400/20 blur-2xl"></div>
+        <div class="relative z-10 flex flex-col items-center">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-950/50 mb-3">
+            <i data-lucide="cloud" class="w-7 h-7 text-slate-950 stroke-[2.2]"></i>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight">KasKu Cloud</h1>
+          <p class="text-xs text-emerald-200/85 mt-1">Pencatat Keuangan Bersama • Real-Time & Valid</p>
+
+          <!-- Badge Status Mode di Halaman Login -->
+          <div id="login-mode-badge" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-sm text-emerald-100">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 dot-pulse"></span>
+            <span>Memeriksa koneksi...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Login Email & Password -->
+      <div class="p-6 sm:p-7 space-y-5">
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-bold text-slate-600 mb-1.5">Email Akun</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="email"
+                id="login-email"
+                required
+                autocomplete="email"
+                placeholder="user1@email.com"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-bold text-slate-600 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="password"
+                id="login-password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
+              <button type="button" id="toggle-password-btn" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pesan Error Login -->
+          <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700 flex items-start gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span id="login-error-text">Email atau kata sandi salah.</span>
+          </div>
+
+          <button
+            type="submit"
+            id="login-submit-btn"
+            class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk ke KasKu Cloud</span>
+          </button>
+        </form>
+
+        <!-- Bagian Demo Cepat (Hanya tampil pada Mode Simulasi) -->
+        <div id="demo-login-panel" class="hidden pt-4 border-t border-slate-100 space-y-3">
+          <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-[11px] text-amber-800 leading-relaxed">
+            <strong class="font-bold">Mode Preview Simulasi 2 User aktif.</strong> Konfigurasi Firebase belum diisi, sehingga data disimpan lokal agar Anda dapat menguji alur 2 user secara langsung.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="window.kasku.demoLogin('user1@email.com')"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition-colors"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span>Masuk User 1 (Demo)</span>
+            </button>
+            <button
+              type="button"
+              onclick="window.kasku.demoLogin('user2@email.com')"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold transition-colors"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              <span>Masuk User 2 (Demo)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Catatan Keamanan (Hanya tampil pada Mode Cloud Live) -->
+        <div id="cloud-login-note" class="hidden pt-2 text-center">
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Akses privat terbatas hanya untuk akun yang telah didaftarkan di Firebase Console.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APLIKASI UTAMA (Tampil setelah berhasil login)
+  ========================================================== -->
+  <div id="app-shell" class="hidden min-h-screen">
+
+    <!-- DESKTOP SIDEBAR NAVIGASI (Layar >= md) -->
+    <aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-64 bg-slate-900 text-white z-30 shadow-xl">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+          <i data-lucide="cloud" class="w-5 h-5 text-slate-950 stroke-[2.3]"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight leading-none">KasKu Cloud</h1>
+          <p class="text-[11px] text-slate-400 mt-1">Keuangan 2 User Valid</p>
+        </div>
+      </div>
+
+      <!-- Tombol Catat Cepat Desktop -->
+      <div class="px-4 pt-5 pb-2">
+        <button onclick="window.kasku.openTxModal()" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-950/40 transition-all">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>Catat Transaksi</span>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi 3 Tab Utama -->
+      <nav class="flex-1 px-4 py-4 space-y-1.5">
+        <button data-tab="ringkasan" onclick="window.kasku.switchTab('ringkasan')" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Ringkasan</span>
+        </button>
+        <button data-tab="transaksi" onclick="window.kasku.switchTab('transaksi')" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+          <span>Transaksi</span>
+        </button>
+        <button data-tab="dompet" onclick="window.kasku.switchTab('dompet')" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <i data-lucide="briefcase" class="w-5 h-5"></i>
+          <span>Dompet & Budget</span>
+        </button>
+      </nav>
+
+      <!-- Kartu Profil Akun Aktif di Sidebar -->
+      <div class="p-4 m-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div id="sidebar-user-avatar" class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-extrabold text-xs shrink-0">
+            U1
+          </div>
+          <div class="min-w-0">
+            <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">User 1</p>
+            <p id="sidebar-user-email" class="text-[11px] text-slate-400 truncate">user1@email.com</p>
+          </div>
+        </div>
+        <button onclick="window.kasku.handleLogout()" class="w-full py-2 px-3 rounded-xl bg-slate-700/70 hover:bg-rose-600/90 text-slate-200 hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Ganti User / Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="md:pl-64 min-h-screen flex flex-col">
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3.5 sm:px-6 lg:px-8 py-3">
+        <div class="max-w-5xl mx-auto flex flex-col gap-2.5">
+          <!-- Baris 1: Brand / Status Koneksi + User & Kontrol -->
+          <div class="flex items-center justify-between gap-2">
+            <!-- Kiri: Logo Mobile & Status Koneksi -->
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-slate-900 flex items-center justify-center shadow-sm shrink-0">
+                <i data-lucide="cloud" class="w-4 h-4 text-white"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="header-title" class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Ringkasan</h2>
+                  <!-- Status Koneksi Real-Time -->
+                  <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border">
+                    <span id="connection-dot" class="w-2 h-2 rounded-full"></span>
+                    <span id="connection-text" class="truncate max-w-[180px] sm:max-w-none">Memuat...</span>
+                  </span>
+                </div>
+                <p id="header-subtitle" class="text-[11px] text-slate-500 font-medium hidden sm:block mt-0.5">
+                  Saldo terhitung otomatis dari seluruh transaksi valid
+                </p>
+              </div>
+            </div>
+
+            <!-- Kanan: Info User Mobile + Pemilih Bulan + Privasi -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <!-- Info User + Logout (Mobile & Tablet) -->
+              <button onclick="window.kasku.handleLogout()" title="Ganti User / Keluar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition-colors">
+                <span id="header-user-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="header-user-name" class="text-xs font-bold text-slate-700 max-w-[72px] sm:max-w-[110px] truncate">User 1</span>
+                <i data-lucide="log-out" class="w-3.5 h-3.5 text-slate-500"></i>
+              </button>
+
+              <!-- Toggle Privasi Nominal -->
+              <button onclick="window.kasku.togglePrivacy()" id="privacy-btn" title="Sembunyikan/Tampilkan Nominal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 border border-slate-200/80 transition-colors">
+                <i data-lucide="eye" class="w-4 h-4" id="privacy-icon"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Baris 2: Pemilih Bulan/Tahun + Info Mode Simulasi Penuh (Jika Simulasi) -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <!-- Pemilih Bulan -->
+            <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/70">
+              <button onclick="window.kasku.changeMonth(-1)" title="Bulan Sebelumnya" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition-colors">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="current-month-label" class="px-3 text-xs font-extrabold text-slate-800 min-w-[110px] text-center">
+                --
+              </span>
+              <button onclick="window.kasku.changeMonth(1)" title="Bulan Berikutnya" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition-colors">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Keterangan Singkat Sinkronisasi -->
+            <div id="sync-status-hint" class="text-[11px] font-medium text-slate-500">
+              Sinkronisasi aktif
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- BANNER INISIALISASI CLOUD (Muncul hanya jika di Mode Cloud dan koleksi wallets masih kosong) -->
+      <div id="cloud-init-banner" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-950">Workspace Cloud Masih Kosong</h3>
+              <p class="text-xs text-emerald-800/85 mt-0.5">
+                Buat 3 dompet awal (Tunai, BCA, GoPay bersaldo Rp 0) dan template budget kategori agar Anda dan pasangan/partner bisa langsung mencatat.
+              </p>
+            </div>
+          </div>
+          <button onclick="window.kasku.initializeDefaultCloudWorkspace()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors shrink-0">
+            Inisialisasi Dompet & Budget Awal
+          </button>
+        </div>
+      </div>
+
+      <!-- KONTEN 3 TAB UTAMA -->
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-12">
+
+        <!-- =====================================================
+             TAB 1: RINGKASAN (DASHBOARD + METRIK + GRAFIK)
+        ====================================================== -->
+        <section id="tab-ringkasan" class="tab-section space-y-6">
+
+          <!-- Hero Card: Total Saldo Bersih & Arus Kas Bulan Ini -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-emerald-900 text-white p-5 sm:p-7 shadow-xl shadow-slate-900/15">
+            <div class="pointer-events-none absolute -top-14 -right-14 w-52 h-52 rounded-full bg-emerald-400/15 blur-2xl"></div>
+            <div class="pointer-events-none absolute -bottom-16 -left-10 w-44 h-44 rounded-full bg-teal-300/10 blur-2xl"></div>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                  Total Saldo Bersih (Terhitung Otomatis)
+                </span>
+                <span id="dashboard-cashflow-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-emerald-100">
+                  Surplus
+                </span>
+              </div>
+
+              <div class="mt-2">
+                <h3 id="total-net-balance" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Rp 0</h3>
+                <p class="text-xs text-emerald-200/75 mt-1">Gabungan seluruh dompet berdasarkan saldo awal + riwayat transaksi valid</p>
+              </div>
+
+              <!-- Ringkasan Pemasukan & Pengeluaran Bulan Dipilih -->
+              <div class="grid grid-cols-2 gap-3 mt-6">
+                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5">
+                  <div class="flex items-center gap-2 text-emerald-200 text-xs font-medium">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-400/20 flex items-center justify-center text-emerald-300">
+                      <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span>Pemasukan</span>
+                  </div>
+                  <p id="month-income-total" class="text-base sm:text-lg font-extrabold mt-2 truncate">Rp 0</p>
+                </div>
+
+                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5">
+                  <div class="flex items-center gap-2 text-rose-200 text-xs font-medium">
+                    <span class="w-6 h-6 rounded-lg bg-rose-400/20 flex items-center justify-center text-rose-300">
+                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span>Pengeluaran</span>
+                  </div>
+                  <p id="month-expense-total" class="text-base sm:text-lg font-extrabold mt-2 truncate">Rp 0</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saldo Cepat per Dompet -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+                Saldo Dompet Terkini
+              </h3>
+              <button onclick="window.kasku.switchTab('dompet')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-0.5">
+                Kelola Dompet <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="dashboard-wallets-grid" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible">
+              <!-- Diisi dinamis -->
+            </div>
+          </div>
+
+          <!-- Kartu Metrik Pintar: Savings Rate, Burn Rate, Ketahanan Saldo -->
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+              Metrik Pintar Bulan Ini
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <!-- Savings Rate -->
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500">Savings Rate</span>
+                  <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                  </span>
+                </div>
+                <p id="metric-savings-rate" class="text-2xl font-extrabold text-slate-900 mt-2">0%</p>
+                <p id="metric-savings-desc" class="text-[11px] text-slate-500 mt-1">Target sehat minimal 20%</p>
+              </div>
+
+              <!-- Burn Rate Harian -->
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500">Burn Rate Harian</span>
+                  <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                  </span>
+                </div>
+                <p id="metric-burn-rate" class="text-2xl font-extrabold text-slate-900 mt-2">Rp 0</p>
+                <p id="metric-burn-desc" class="text-[11px] text-slate-500 mt-1">Rata-rata belanja konsumsi / hari</p>
+              </div>
+
+              <!-- Estimasi Ketahanan Saldo -->
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500">Ketahanan Saldo</span>
+                  <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                  </span>
+                </div>
+                <p id="metric-runway" class="text-2xl font-extrabold text-slate-900 mt-2">0 Hari</p>
+                <p id="metric-runway-desc" class="text-[11px] text-slate-500 mt-1">Estimasi bertahan tanpa pemasukan</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid: Evaluasi 50/30/20 & Detektor Kebocoran Halus (Latte Factor) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Evaluasi Aturan 50/30/20 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900">Evaluasi Aturan 50 / 30 / 20</h3>
+                    <p id="rule-base-subtitle" class="text-xs text-slate-500">Perbandingan aktual vs ideal dari pemasukan</p>
+                  </div>
+                  <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                  </span>
+                </div>
+
+                <div class="space-y-4">
+                  <!-- Kebutuhan ≤ 50% -->
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                        Kebutuhan (≤ 50%)
+                      </span>
+                      <span>
+                        <strong id="rule-needs-pct" class="text-slate-900">0%</strong>
+                        <span id="rule-needs-amt" class="text-slate-400 ml-1">(Rp 0)</span>
+                      </span>
+                    </div>
+                    <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div id="rule-needs-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="rule-needs-status" class="text-[11px] text-slate-500 mt-1"></p>
+                  </div>
+
+                  <!-- Keinginan ≤ 30% -->
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        Keinginan (≤ 30%)
+                      </span>
+                      <span>
+                        <strong id="rule-wants-pct" class="text-slate-900">0%</strong>
+                        <span id="rule-wants-amt" class="text-slate-400 ml-1">(Rp 0)</span>
+                      </span>
+                    </div>
+                    <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div id="rule-wants-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="rule-wants-status" class="text-[11px] text-slate-500 mt-1"></p>
+                  </div>
+
+                  <!-- Tabungan & Investasi ≥ 20% -->
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                        Tabungan & Investasi (≥ 20%)
+                      </span>
+                      <span>
+                        <strong id="rule-savings-pct" class="text-slate-900">0%</strong>
+                        <span id="rule-savings-amt" class="text-slate-400 ml-1">(Rp 0)</span>
+                      </span>
+                    </div>
+                    <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div id="rule-savings-bar" class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="rule-savings-status" class="text-[11px] text-slate-500 mt-1"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detektor Kebocoran Halus (Latte Factor) -->
+            <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between space-y-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+                  <i data-lucide="radar" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold">Detektor Kebocoran Halus (Latte Factor)</h3>
+                  <p class="text-[11px] text-emerald-200/75">Akumulasi jajan kecil &lt; Rp 50.000 + pos terboros</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+                  <p class="text-[10px] uppercase tracking-wider font-bold text-amber-300">Belanja &lt; Rp 50.000</p>
+                  <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                    <h4 id="leak-small-total" class="text-lg font-extrabold">Rp 0</h4>
+                    <span id="leak-small-count" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200">0x</span>
+                  </div>
+                  <p id="leak-small-yearly" class="text-[11px] text-amber-200/90 mt-1.5 font-medium">Proyeksi 1 tahun: Rp 0</p>
+                </div>
+
+                <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+                  <p class="text-[10px] uppercase tracking-wider font-bold text-emerald-300">Kategori Terboros</p>
+                  <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                    <h4 id="leak-top-cat" class="text-sm font-extrabold truncate">-</h4>
+                    <span id="leak-top-pct" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-200">0%</span>
+                  </div>
+                  <p id="leak-top-amount" class="text-sm font-bold text-white/90 mt-1">Rp 0</p>
+                  <p id="leak-top-count" class="text-[11px] text-emerald-200/70 mt-0.5">0 transaksi</p>
+                </div>
+              </div>
+
+              <!-- Ringkasan Kontribusi Pengeluaran per User -->
+              <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+                <p class="text-[10px] uppercase tracking-wider font-bold text-slate-300 mb-2">Kontribusi Pencatatan Pengeluaran Bulan Ini</p>
+                <div id="user-contribution-summary" class="grid grid-cols-2 gap-2.5 text-xs">
+                  <!-- Diisi dinamis -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid Grafik Chart.js -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Donut Chart Pengeluaran per Kategori -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Pengeluaran per Kategori</h3>
+                  <p class="text-xs text-slate-500">Proporsi belanja bulan dipilih</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="relative h-56 flex items-center justify-center">
+                <canvas id="expenseDonutChart"></canvas>
+                <div id="donut-empty-state" class="hidden text-center text-slate-400">
+                  <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                  <p class="text-xs font-semibold">Belum ada pengeluaran bulan ini</p>
+                </div>
+              </div>
+              <div id="donut-legend-list" class="mt-4 space-y-2 max-h-44 overflow-y-auto pr-1">
+                <!-- Diisi dinamis -->
+              </div>
+            </div>
+
+            <!-- Bar Chart: Switchable Arus Kas Mingguan vs Kontribusi User 1 & User 2 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 id="bar-chart-title" class="text-sm font-bold text-slate-900">Pemasukan vs Pengeluaran</h3>
+                    <p id="bar-chart-subtitle" class="text-xs text-slate-500">Perbandingan arus kas per minggu</p>
+                  </div>
+                  <!-- Switcher Mode Bar Chart -->
+                  <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/70 self-start">
+                    <button type="button" data-barmode="cashflow" onclick="window.kasku.setBarChartMode('cashflow')" class="bar-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all">Arus Kas</button>
+                    <button type="button" data-barmode="users" onclick="window.kasku.setBarChartMode('users')" class="bar-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all">Per User</button>
+                  </div>
+                </div>
+
+                <div class="h-64 w-full">
+                  <canvas id="comparisonBarChart"></canvas>
+                </div>
+              </div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-medium">Status Arus Kas Bulan Ini:</span>
+                <span id="analysis-net-badge" class="font-extrabold text-emerald-700">Surplus Rp 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Transaksi Terbaru dengan Audit Trail -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+                5 Transaksi Terbaru
+              </h3>
+              <button onclick="window.kasku.switchTab('transaksi')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800">
+                Lihat Semua
+              </button>
+            </div>
+            <div id="recent-transactions-list" class="divide-y divide-slate-100">
+              <!-- Diisi dinamis -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 2: TRANSAKSI (SEARCH, FILTER TIPE, FILTER USER, CSV)
+        ====================================================== -->
+        <section id="tab-transaksi" class="tab-section hidden space-y-5">
+          <!-- Panel Filter & Export -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <!-- Pencarian Teks -->
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  id="filter-search"
+                  oninput="window.kasku.renderTransactionsTab()"
+                  placeholder="Cari catatan, kategori, nominal, atau pencatat..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+                />
+              </div>
+
+              <!-- Filter Pencatat (Semua User / User 1 / User 2) -->
+              <select
+                id="filter-creator"
+                onchange="window.kasku.renderTransactionsTab()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              >
+                <option value="all">Semua User</option>
+              </select>
+
+              <!-- Tombol Export CSV -->
+              <button
+                onclick="window.kasku.exportToCSV()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-bold shadow-sm transition-all shrink-0"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+
+            <!-- Filter Tipe Transaksi -->
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <button data-type="all" onclick="window.kasku.setTxTypeFilter('all')" class="tx-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap">Semua</button>
+                <button data-type="expense" onclick="window.kasku.setTxTypeFilter('expense')" class="tx-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap">Pengeluaran</button>
+                <button data-type="income" onclick="window.kasku.setTxTypeFilter('income')" class="tx-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap">Pemasukan</button>
+                <button data-type="transfer" onclick="window.kasku.setTxTypeFilter('transfer')" class="tx-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap">Transfer</button>
+              </div>
+              <!-- Filter Dompet -->
+              <select
+                id="filter-wallet"
+                onchange="window.kasku.renderTransactionsTab()"
+                class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              >
+                <option value="all">Semua Dompet</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ringkasan Filter -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1 text-xs text-slate-500 font-medium">
+            <span id="tx-count-label">Menampilkan 0 transaksi</span>
+            <span id="tx-filtered-sum" class="font-bold text-slate-700"></span>
+          </div>
+
+          <!-- Daftar Transaksi Dikelompokkan per Tanggal -->
+          <div id="grouped-transactions-container" class="space-y-4">
+            <!-- Diisi dinamis -->
+          </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 3: DOMPET, BUDGET & GOALS
+        ====================================================== -->
+        <section id="tab-dompet" class="tab-section hidden space-y-6">
+
+          <!-- Daftar Dompet (Saldo Awal + Saldo Aktual Anti-Bentrok) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Dompet & Rekening Bersama</h3>
+                <p class="text-xs text-slate-500">Saldo aktual dihitung otomatis dari Saldo Awal ± Transaksi (aman saat 2 user input bersamaan)</p>
+              </div>
+              <button onclick="window.kasku.openWalletModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shrink-0 self-start sm:self-auto">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tambah Dompet</span>
+              </button>
+            </div>
+            <div id="manage-wallets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <!-- Diisi dinamis -->
+            </div>
+          </div>
+
+          <!-- Budget Bulanan per Kategori -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Budget Bulanan per Kategori</h3>
+                <p class="text-xs text-slate-500">Indikator otomatis: Hijau (&lt;75%), Kuning (75-99%), Merah (≥100%)</p>
+              </div>
+              <span id="total-budget-summary" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                Total Budget: Rp 0
+              </span>
+            </div>
+            <div id="budgets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Diisi dinamis -->
+            </div>
+          </div>
+
+          <!-- Target Tabungan (Goals) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Target Tabungan (Goals)</h3>
+                <p class="text-xs text-slate-500">Pantau dan alokasikan dana untuk target finansial bersama</p>
+              </div>
+              <button onclick="window.kasku.openNewGoalModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shrink-0">
+                <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                <span>Target Baru</span>
+              </button>
+            </div>
+            <div id="goals-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Diisi dinamis -->
+            </div>
+          </div>
+
+          <!-- Panel Reset Demo (Hanya tampil pada Mode Simulasi) -->
+          <div id="demo-settings-card" class="hidden bg-white rounded-2xl p-5 border border-amber-200 shadow-sm">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Pengaturan Data Simulasi</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Anda sedang berada di Mode Preview Simulasi 2 User. Isi <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[11px]">FIREBASE_CONFIG</code> di bagian atas kode untuk mengaktifkan sinkronisasi Cloud Live.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="window.kasku.confirmResetDemoSample()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-colors">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Muat Ulang Data Contoh</span>
+                </button>
+                <button onclick="window.kasku.confirmClearDemoAll()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Kosongkan Data Demo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         MOBILE BOTTOM NAVIGATION BAR + TOMBOL FAB (+) DI TENGAH
+    ========================================================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200 px-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="max-w-md mx-auto grid grid-cols-5 items-center h-16">
+        <button data-tab="ringkasan" onclick="window.kasku.switchTab('ringkasan')" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Ringkasan</span>
+        </button>
+
+        <button data-tab="transaksi" onclick="window.kasku.switchTab('transaksi')" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold">
+          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+          <span>Transaksi</span>
+        </button>
+
+        <!-- Tombol Aksi Mengambang (+) di Tengah -->
+        <div class="flex justify-center -mt-7">
+          <button onclick="window.kasku.openTxModal()" aria-label="Catat Transaksi" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-emerald-700/40 ring-4 ring-slate-50 transition-transform">
+            <i data-lucide="plus" class="w-7 h-7 stroke-[2.6]"></i>
+          </button>
+        </div>
+
+        <button data-tab="dompet" onclick="window.kasku.switchTab('dompet')" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold">
+          <i data-lucide="briefcase" class="w-5 h-5"></i>
+          <span>Dompet</span>
+        </button>
+
+        <button onclick="window.kasku.handleLogout()" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold text-slate-400 hover:text-rose-600 transition-colors">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span>Ganti User</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- DESKTOP FLOATING ACTION BUTTON (+) -->
+    <button onclick="window.kasku.openTxModal()" title="Catat Transaksi Cepat" class="hidden md:flex fixed bottom-7 right-7 z-30 w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 active:scale-95 text-white items-center justify-center shadow-xl shadow-emerald-900/25 transition-all">
+      <i data-lucide="plus" class="w-7 h-7 stroke-[2.6]"></i>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: CATAT TRANSAKSI CEPAT
+  ========================================================== -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="animate-slide-up w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Catat Transaksi Cepat</h3>
+          <p id="tx-modal-creator-hint" class="text-[11px] text-slate-500">Akan tercatat atas nama User 1</p>
+        </div>
+        <button onclick="window.kasku.closeModal('tx-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="tx-form" class="p-5 space-y-4 overflow-y-auto">
+        <!-- Tipe Transaksi -->
+        <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-2xl">
+          <button type="button" data-txtype="expense" onclick="window.kasku.selectTxType('expense')" class="tx-type-tab py-2.5 rounded-xl text-xs font-bold transition-all">Pengeluaran</button>
+          <button type="button" data-txtype="income" onclick="window.kasku.selectTxType('income')" class="tx-type-tab py-2.5 rounded-xl text-xs font-bold transition-all">Pemasukan</button>
+          <button type="button" data-txtype="transfer" onclick="window.kasku.selectTxType('transfer')" class="tx-type-tab py-2.5 rounded-xl text-xs font-bold transition-all">Transfer</button>
+        </div>
+
+        <!-- Nominal -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Nominal (Rupiah)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-extrabold text-slate-400">Rp</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="tx-amount-input"
+              oninput="window.kasku.formatAmountInput(this)"
+              placeholder="0"
+              required
+              class="w-full pl-12 pr-14 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+            />
+            <button type="button" onclick="window.kasku.clearTxAmount()" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-500 hover:text-slate-700 px-2 py-1 rounded-lg bg-slate-200/70">
+              Reset
+            </button>
+          </div>
+          <!-- Tombol Nominal Cepat -->
+          <div class="grid grid-cols-4 gap-2 mt-2.5">
+            <button type="button" onclick="window.kasku.addQuickAmount(10000)" class="py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors">+10rb</button>
+            <button type="button" onclick="window.kasku.addQuickAmount(25000)" class="py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors">+25rb</button>
+            <button type="button" onclick="window.kasku.addQuickAmount(50000)" class="py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors">+50rb</button>
+            <button type="button" onclick="window.kasku.addQuickAmount(100000)" class="py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors">+100rb</button>
+          </div>
+        </div>
+
+        <!-- Kategori -->
+        <div id="tx-category-group">
+          <label class="block text-xs font-bold text-slate-600 mb-2">Pilih Kategori</label>
+          <div id="tx-category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Klasifikasi 50/30/20 -->
+        <div id="tx-classification-group">
+          <label class="block text-xs font-bold text-slate-600 mb-2">Klasifikasi 50 / 30 / 20</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-cls="needs" onclick="window.kasku.selectClassification('needs')" class="tx-cls-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all text-center">Kebutuhan</button>
+            <button type="button" data-cls="wants" onclick="window.kasku.selectClassification('wants')" class="tx-cls-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all text-center">Keinginan</button>
+            <button type="button" data-cls="savings" onclick="window.kasku.selectClassification('savings')" class="tx-cls-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all text-center">Tabungan / Inv</button>
+          </div>
+        </div>
+
+        <!-- Dompet & Tanggal -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="tx-wallet-label" class="block text-xs font-bold text-slate-600 mb-1.5">Dompet</label>
+            <select id="tx-wallet-select" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"></select>
+          </div>
+
+          <div id="tx-to-wallet-group" class="hidden">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Dompet Tujuan</label>
+            <select id="tx-to-wallet-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Tanggal</label>
+            <input type="date" id="tx-date-input" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <!-- Catatan -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Catatan Singkat</label>
+          <input
+            type="text"
+            id="tx-note-input"
+            placeholder="Contoh: Belanja sayur mingguan, Kopi susu, Bayar listrik"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+          />
+        </div>
+
+        <!-- Pesan Validasi -->
+        <p id="tx-error-msg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-xl"></p>
+
+        <button type="submit" id="tx-submit-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all">
+          Simpan Transaksi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: TAMBAH DOMPET BARU
+  ========================================================== -->
+  <div id="wallet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="animate-slide-up w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Tambah Dompet Baru</h3>
+        <button onclick="window.kasku.closeModal('wallet-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="wallet-form" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Dompet</label>
+          <input type="text" id="wallet-name-input" required placeholder="Contoh: BCA Bersama, Mandiri, OVO" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Jenis Dompet</label>
+          <select id="wallet-type-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+            <option value="bank">Rekening Bank</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="cash">Tunai / Cash</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Saldo Awal (Rp)</label>
+          <input type="text" inputmode="numeric" id="wallet-balance-input" oninput="window.kasku.formatAmountInput(this)" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+          <p class="text-[11px] text-slate-400 mt-1">Saldo terkini akan selalu dihitung otomatis dari Saldo Awal ± Transaksi.</p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+          Simpan Dompet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: EDIT SALDO AWAL DOMPET
+  ========================================================== -->
+  <div id="edit-wallet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="animate-slide-up w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Edit Saldo Awal Dompet</h3>
+        <button onclick="window.kasku.closeModal('edit-wallet-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="edit-wallet-form" class="p-5 space-y-4">
+        <input type="hidden" id="edit-wallet-id" />
+        <div>
+          <p class="text-xs text-slate-500">Dompet:</p>
+          <p id="edit-wallet-name" class="text-base font-extrabold text-slate-900 mt-0.5">-</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Saldo Awal Baru (Rp)</label>
+          <input type="text" inputmode="numeric" id="edit-wallet-balance" oninput="window.kasku.formatAmountInput(this)" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+          <p class="text-[11px] text-slate-400 mt-1">Riwayat transaksi tidak berubah; saldo aktual akan menyesuaikan otomatis.</p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+          Simpan Saldo Awal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: ATUR BUDGET KATEGORI
+  ========================================================== -->
+  <div id="budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="animate-slide-up w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Atur Batas Budget</h3>
+        <button onclick="window.kasku.closeModal('budget-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="budget-form" class="p-5 space-y-4">
+        <input type="hidden" id="budget-category-hidden" />
+        <div>
+          <p class="text-xs text-slate-500">Kategori:</p>
+          <p id="budget-category-label" class="text-base font-extrabold text-slate-900 mt-0.5">-</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Batas Budget Bulanan (Rp)</label>
+          <input type="text" inputmode="numeric" id="budget-amount-input" oninput="window.kasku.formatAmountInput(this)" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+          Simpan Batas Budget
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: ALOKASI DANA KE TARGET (GOAL)
+  ========================================================== -->
+  <div id="goal-topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="animate-slide-up w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Alokasi Dana ke Target</h3>
+        <button onclick="window.kasku.closeModal('goal-topup-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="goal-topup-form" class="p-5 space-y-4">
+        <input type="hidden" id="goal-topup-id" />
+        <div>
+          <p class="text-xs text-slate-500">Target Tabungan:</p>
+          <p id="goal-topup-name" class="text-base font-extrabold text-emerald-800 mt-0.5">-</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Nominal Tambahan (Rp)</label>
+          <input type="text" inputmode="numeric" id="goal-topup-amount" oninput="window.kasku.formatAmountInput(this)" required placeholder="Contoh: 250.000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+          Tambahkan Dana
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: BUAT TARGET TABUNGAN BARU
+  ========================================================== -->
+  <div id="new-goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="animate-slide-up w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Buat Target Tabungan Baru</h3>
+        <button onclick="window.kasku.closeModal('new-goal-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="new-goal-form" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Target</label>
+          <input type="text" id="new-goal-name" required placeholder="Contoh: Dana Darurat, DP Rumah, Liburan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Target Nominal (Rp)</label>
+          <input type="text" inputmode="numeric" id="new-goal-target" oninput="window.kasku.formatAmountInput(this)" required placeholder="10.000.000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Sudah Terkumpul (Rp)</label>
+          <input type="text" inputmode="numeric" id="new-goal-current" oninput="window.kasku.formatAmountInput(this)" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+          Simpan Target
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL KONFIRMASI KUSTOM (Pengganti confirm() native)
+  ========================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="animate-slide-up w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirm-icon-wrap" class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Konfirmasi</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="window.kasku.closeModal('confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
+
+  <!-- =========================================================
+       FIREBASE MODULAR SDK v11 & LOGIKA APLIKASI KASKU CLOUD
+  ========================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    /********************************************************************
+     * KONFIGURASI FIREBASE & LABEL 2 USER (EDIT BAGIAN INI SAJA)
+     * ------------------------------------------------------------------
+     * 1. Ganti isi FIREBASE_CONFIG dengan kredensial Project Firebase Anda
+     *    (Firebase Console > Project Settings > Your Apps > Web App).
+     * 2. Ganti email & nama pada USER_LABELS sesuai 2 akun yang Anda buat
+     *    di menu Firebase Console > Authentication > Users.
+     * 3. Selama apiKey masih "GANTI_DENGAN_API_KEY_ANDA", aplikasi otomatis
+     *    berjalan dalam Mode Preview Simulasi 2 User menggunakan localStorage.
+     ********************************************************************/
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCRcBCAl9okpMmjsMi416SdUBaIlkIHLzY",
+  authDomain: "finance-dfc11.firebaseapp.com",
+  projectId: "finance-dfc11",
+  storageBucket: "finance-dfc11.firebasestorage.app",
+  messagingSenderId: "53331376374",
+  appId: "1:53331376374:web:3a469347bdadfcff3dd4d7"
+    };
+
+    const USER_LABELS = {
+      "mabdullaharrizqi49@gmail.com": { name: "Abdullah", color: "emerald" },
+      "user2@email.com": { name: "User 2", color: "indigo" }
+    };
+
+    // Path workspace bersama di Firestore
+    const WORKSPACE_ROOT = ["workspaces", "kasku_bersama"];
+
+    // Deteksi Otomatis Mode Cloud Live vs Mode Preview Simulasi
+    const IS_CLOUD_MODE = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      FIREBASE_CONFIG.apiKey !== "GANTI_DENGAN_API_KEY_ANDA" &&
+      !FIREBASE_CONFIG.apiKey.includes("GANTI_DENGAN")
+    );
+
+    const DEMO_STORAGE_KEY = "kasku_cloud_demo_workspace_v1";
+    const DEMO_SESSION_KEY = "kasku_cloud_demo_session_v1";
+
+    /********************************************************************
+     * KONSTANTA KATEGORI & METADATA
+     ********************************************************************/
+    const EXPENSE_CATEGORIES = [
+      { name: "Makan & Minum", icon: "utensils", color: "#059669", defaultCls: "needs" },
+      { name: "Kopi & Jajan", icon: "coffee", color: "#f59e0b", defaultCls: "wants" },
+      { name: "Transportasi", icon: "bike", color: "#0284c7", defaultCls: "needs" },
+      { name: "Tagihan & Rumah", icon: "zap", color: "#7c3aed", defaultCls: "needs" },
+      { name: "Belanja & Gaya Hidup", icon: "shopping-bag", color: "#e11d48", defaultCls: "wants" },
+      { name: "Tabungan & Investasi", icon: "trending-up", color: "#0d9488", defaultCls: "savings" },
+      { name: "Kesehatan", icon: "heart-pulse", color: "#ec4899", defaultCls: "needs" },
+      { name: "Hiburan", icon: "gamepad-2", color: "#6366f1", defaultCls: "wants" },
+      { name: "Lainnya", icon: "tag", color: "#64748b", defaultCls: "wants" }
+    ];
+
+    const INCOME_CATEGORIES = [
+      { name: "Gaji Bulanan", icon: "banknote", color: "#059669" },
+      { name: "Proyek / Freelance", icon: "laptop", color: "#0d9488" },
+      { name: "Bisnis / Usaha", icon: "store", color: "#10b981" },
+      { name: "Bonus / THR", icon: "gift", color: "#f59e0b" },
+      { name: "Investasi / Dividen", icon: "line-chart", color: "#0284c7" },
+      { name: "Pemasukan Lain", icon: "plus-circle", color: "#64748b" }
+    ];
+
+    const CLASSIFICATION_LABELS = {
+      needs: { label: "Kebutuhan", bg: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      wants: { label: "Keinginan", bg: "bg-amber-50 text-amber-700 border-amber-200" },
+      savings: { label: "Tabungan/Inv", bg: "bg-teal-50 text-teal-700 border-teal-200" }
+    };
+
+    const MONTH_NAMES = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    const TAB_META = {
+      ringkasan: { title: "Ringkasan", subtitle: "Saldo terhitung otomatis dari seluruh transaksi valid" },
+      transaksi: { title: "Riwayat Transaksi", subtitle: "Filter berdasarkan tipe, user pencatat, atau ekspor ke CSV" },
+      dompet: { title: "Dompet & Budget", subtitle: "Kelola saldo awal, batas belanja bulanan, & target bersama" }
+    };
+
+    /********************************************************************
+     * STATE GLOBAL APLIKASI
+     ********************************************************************/
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let unsubscribers = [];
+
+    let currentUser = null; // { uid, email, name, color }
+    let appState = {
+      wallets: [],      // [{ id, name, type, initialBalance }]
+      transactions: [], // [{ id, type, amount, category, classification, walletId, toWalletId, date, note, createdByEmail, createdByUid, createdByName, createdAtMs }]
+      budgets: {},      // { [categoryName]: number }
+      goals: []         // [{ id, name, targetAmount, currentAmount }]
+    };
+
+    let activeTab = "ringkasan";
+    let privacyMode = false;
+    let selectedYear = new Date().getFullYear();
+    let selectedMonth = new Date().getMonth();
+    let txFilterType = "all";
+    let barChartMode = "cashflow"; // 'cashflow' | 'users'
+    let isSubmittingTx = false;
+
+    // State Form Modal Transaksi
+    let formTxType = "expense";
+    let formSelectedCategory = EXPENSE_CATEGORIES[0].name;
+    let formSelectedClassification = "needs";
+
+    // Chart.js instances
+    let donutChartInstance = null;
+    let barChartInstance = null;
+    let pendingConfirmAction = null;
+
+    /********************************************************************
+     * HELPER IDENTITAS USER & AUDIT TRAIL
+     ********************************************************************/
+    function resolveUserProfile(email, uid = null) {
+      const normalized = String(email || "").trim().toLowerCase();
+      // Cek kecocokan case-insensitive pada USER_LABELS
+      const matchedKey = Object.keys(USER_LABELS).find(k => k.toLowerCase() === normalized);
+      if (matchedKey) {
+        return {
+          uid: uid || `demo-${normalized}`,
+          email: normalized,
+          name: USER_LABELS[matchedKey].name,
+          color: USER_LABELS[matchedKey].color || "emerald"
+        };
+      }
+      // Fallback: ambil prefix sebelum '@'
+      const prefix = normalized.includes("@") ? normalized.split("@")[0] : (normalized || "User");
+      const formattedName = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      return {
+        uid: uid || `demo-${normalized}`,
+        email: normalized,
+        name: formattedName,
+        color: "slate"
+      };
+    }
+
+    function getCreatorBadgeClasses(email) {
+      const profile = resolveUserProfile(email);
+      if (profile.color === "emerald") {
+        return {
+          badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          dot: "bg-emerald-500",
+          avatar: "bg-emerald-500/20 text-emerald-300"
+        };
+      }
+      if (profile.color === "indigo") {
+        return {
+          badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
+          dot: "bg-indigo-500",
+          avatar: "bg-indigo-500/25 text-indigo-300"
+        };
+      }
+      return {
+        badge: "bg-slate-100 text-slate-700 border-slate-200",
+        dot: "bg-slate-500",
+        avatar: "bg-slate-600 text-slate-200"
+      };
+    }
+
+    function getUserInitials(name) {
+      const parts = String(name || "U").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return String(name || "U").slice(0, 2).toUpperCase();
+    }
+
+    /********************************************************************
+     * GENERATOR DATA CONTOH 2 USER (UNTUK MODE SIMULASI)
+     ********************************************************************/
+    function createDemoSampleWorkspace() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const maxDay = now.getDate();
+
+      const dayStr = (targetDay) => {
+        const d = Math.min(targetDay, Math.max(1, maxDay));
+        return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      };
+
+      const mkTs = (targetDay, hour, min) => {
+        const d = Math.min(targetDay, Math.max(1, maxDay));
+        return new Date(y, m, d, hour, min).getTime();
+      };
+
+      const u1 = resolveUserProfile("user1@email.com");
+      const u2 = resolveUserProfile("user2@email.com");
+
+      return {
+        wallets: [
+          { id: "w_tunai", name: "Tunai", type: "cash", initialBalance: 450000 },
+          { id: "w_bca", name: "BCA", type: "bank", initialBalance: 3200000 },
+          { id: "w_gopay", name: "GoPay", type: "ewallet", initialBalance: 550000 }
+        ],
+        transactions: [
+          {
+            id: "tx-demo-1", type: "income", amount: 6500000, category: "Gaji Bulanan",
+            classification: null, walletId: "w_bca", toWalletId: null,
+            date: dayStr(1), note: "Gaji bulanan User 1",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(1, 9, 15)
+          },
+          {
+            id: "tx-demo-2", type: "income", amount: 4200000, category: "Gaji Bulanan",
+            classification: null, walletId: "w_bca", toWalletId: null,
+            date: dayStr(2), note: "Gaji bulanan User 2",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(2, 10, 5)
+          },
+          {
+            id: "tx-demo-3", type: "expense", amount: 1850000, category: "Tagihan & Rumah",
+            classification: "needs", walletId: "w_bca", toWalletId: null,
+            date: dayStr(3), note: "Cicilan/kontrakan, listrik & internet",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(3, 19, 20)
+          },
+          {
+            id: "tx-demo-4", type: "expense", amount: 2200000, category: "Tabungan & Investasi",
+            classification: "savings", walletId: "w_bca", toWalletId: null,
+            date: dayStr(4), note: "Reksadana & tabungan dana darurat bersama",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(4, 11, 30)
+          },
+          {
+            id: "tx-demo-5", type: "transfer", amount: 800000, category: "Transfer",
+            classification: null, walletId: "w_bca", toWalletId: "w_gopay",
+            date: dayStr(5), note: "Top up saldo belanja harian GoPay",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(5, 8, 45)
+          },
+          {
+            id: "tx-demo-6", type: "expense", amount: 640000, category: "Makan & Minum",
+            classification: "needs", walletId: "w_bca", toWalletId: null,
+            date: dayStr(6), note: "Belanja groceries & bahan masak mingguan",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(6, 16, 10)
+          },
+          {
+            id: "tx-demo-7", type: "expense", amount: 34000, category: "Kopi & Jajan",
+            classification: "wants", walletId: "w_gopay", toWalletId: null,
+            date: dayStr(8), note: "Es kopi susu siang",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(8, 13, 40)
+          },
+          {
+            id: "tx-demo-8", type: "expense", amount: 215000, category: "Transportasi",
+            classification: "needs", walletId: "w_tunai", toWalletId: null,
+            date: dayStr(10), note: "Isi bensin & tol harian",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(10, 17, 50)
+          },
+          {
+            id: "tx-demo-9", type: "expense", amount: 42000, category: "Kopi & Jajan",
+            classification: "wants", walletId: "w_gopay", toWalletId: null,
+            date: dayStr(12), note: "Matcha latte & roti sore",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(12, 15, 25)
+          },
+          {
+            id: "tx-demo-10", type: "expense", amount: 520000, category: "Belanja & Gaya Hidup",
+            classification: "wants", walletId: "w_bca", toWalletId: null,
+            date: dayStr(15), note: "Kebutuhan rumah tangga & pakaian",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(15, 19, 12)
+          },
+          {
+            id: "tx-demo-11", type: "expense", amount: 28000, category: "Kopi & Jajan",
+            classification: "wants", walletId: "w_tunai", toWalletId: null,
+            date: dayStr(18), note: "Parkir & jajanan pasar",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(18, 9, 55)
+          },
+          {
+            id: "tx-demo-12", type: "expense", amount: 45000, category: "Makan & Minum",
+            classification: "needs", walletId: "w_gopay", toWalletId: null,
+            date: dayStr(20), note: "Makan siang soto & es teh",
+            createdByEmail: u1.email, createdByUid: u1.uid, createdByName: u1.name,
+            createdAtMs: mkTs(20, 12, 30)
+          },
+          {
+            id: "tx-demo-13", type: "expense", amount: 240000, category: "Hiburan",
+            classification: "wants", walletId: "w_gopay", toWalletId: null,
+            date: dayStr(22), note: "Nonton bioskop berdua & makan malam",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(22, 20, 15)
+          },
+          {
+            id: "tx-demo-14", type: "expense", amount: 38000, category: "Kopi & Jajan",
+            classification: "wants", walletId: "w_gopay", toWalletId: null,
+            date: dayStr(24), note: "Kopi susu & snack kantor",
+            createdByEmail: u2.email, createdByUid: u2.uid, createdByName: u2.name,
+            createdAtMs: mkTs(24, 14, 10)
+          }
+        ],
+        budgets: {
+          "Makan & Minum": 2000000,
+          "Kopi & Jajan": 120000, // Sengaja mendekati/melewati batas untuk menunjukkan indikator merah
+          "Transportasi": 500000,
+          "Tagihan & Rumah": 2200000,
+          "Belanja & Gaya Hidup": 600000,
+          "Hiburan": 300000,
+          "Kesehatan": 400000,
+          "Lainnya": 250000
+        },
+        goals: [
+          { id: "g_darurat", name: "Dana Darurat Bersama", targetAmount: 30000000, currentAmount: 12500000 },
+          { id: "g_liburan", name: "Liburan Akhir Tahun", targetAmount: 8000000, currentAmount: 3400000 }
+        ]
+      };
+    }
+
+    /********************************************************************
+     * LAPISAN DATA ABSTRAK (CLOUD FIRESTORE VS DEMO LOCALSTORAGE)
+     ********************************************************************/
+    function loadDemoState() {
+      try {
+        const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.wallets) && Array.isArray(parsed.transactions)) {
+            appState = {
+              wallets: parsed.wallets,
+              transactions: parsed.transactions,
+              budgets: parsed.budgets || {},
+              goals: Array.isArray(parsed.goals) ? parsed.goals : []
+            };
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Gagal membaca data simulasi:", err);
+      }
+      appState = createDemoSampleWorkspace();
+      saveDemoState();
+    }
+
+    function saveDemoState() {
+      try {
+        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error("Gagal menyimpan data simulasi:", err);
+        showToast("Gagal menyimpan ke memori lokal browser.", "error");
+      }
+    }
+
+    function clearCloudListeners() {
+      unsubscribers.forEach(fn => {
+        try { fn(); } catch (_) {}
+      });
+      unsubscribers = [];
+    }
+
+    function startCloudListeners() {
+      clearCloudListeners();
+      if (!fbDb || !currentUser) return;
+
+      const walletsRef = collection(fbDb, ...WORKSPACE_ROOT, "wallets");
+      const txRef = collection(fbDb, ...WORKSPACE_ROOT, "transactions");
+      const budgetsRef = collection(fbDb, ...WORKSPACE_ROOT, "budgets");
+      const goalsRef = collection(fbDb, ...WORKSPACE_ROOT, "goals");
+
+      const handleSnapshotError = (label) => (err) => {
+        console.error(`Firestore listener error (${label}):`, err);
+        showToast(`Gagal sinkronisasi ${label}. Periksa Firestore Security Rules.`, "error");
+      };
+
+      // 1. Listener Dompet
+      unsubscribers.push(
+        onSnapshot(walletsRef, (snap) => {
+          appState.wallets = snap.docs.map(d => ({
+            id: d.id,
+            name: d.data().name || "Dompet",
+            type: d.data().type || "cash",
+            initialBalance: Number(d.data().initialBalance) || 0,
+            createdAtMs: extractTimestampMs(d.data().createdAt)
+          })).sort((a, b) => a.createdAtMs - b.createdAtMs);
+          updateCloudInitBanner();
+          renderCurrentView();
+        }, handleSnapshotError("Dompet"))
+      );
+
+      // 2. Listener Transaksi
+      unsubscribers.push(
+        onSnapshot(txRef, (snap) => {
+          appState.transactions = snap.docs.map(d => {
+            const data = d.data();
+            return {
+              id: d.id,
+              type: data.type || "expense",
+              amount: Number(data.amount) || 0,
+              category: data.category || "Lainnya",
+              classification: data.classification || null,
+              walletId: data.walletId || "",
+              toWalletId: data.toWalletId || null,
+              date: data.date || "",
+              note: data.note || "",
+              createdByEmail: data.createdByEmail || "",
+              createdByUid: data.createdByUid || "",
+              createdByName: data.createdByName || resolveUserProfile(data.createdByEmail).name,
+              createdAtMs: extractTimestampMs(data.createdAt)
+            };
+          });
+          renderCurrentView();
+        }, handleSnapshotError("Transaksi"))
+      );
+
+      // 3. Listener Budget
+      unsubscribers.push(
+        onSnapshot(budgetsRef, (snap) => {
+          const map = {};
+          snap.docs.forEach(d => {
+            const data = d.data();
+            const catName = data.category || d.id;
+            map[catName] = Number(data.limit) || 0;
+          });
+          appState.budgets = map;
+          renderCurrentView();
+        }, handleSnapshotError("Budget"))
+      );
+
+      // 4. Listener Goals
+      unsubscribers.push(
+        onSnapshot(goalsRef, (snap) => {
+          appState.goals = snap.docs.map(d => {
+            const data = d.data();
+            return {
+              id: d.id,
+              name: data.name || "Target",
+              targetAmount: Number(data.targetAmount) || 0,
+              currentAmount: Number(data.currentAmount) || 0,
+              createdAtMs: extractTimestampMs(data.createdAt)
+            };
+          }).sort((a, b) => a.createdAtMs - b.createdAtMs);
+          renderCurrentView();
+        }, handleSnapshotError("Target Tabungan"))
+      );
+    }
+
+    function extractTimestampMs(ts) {
+      if (!ts) return Date.now();
+      if (typeof ts === "number") return ts;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (ts.seconds) return ts.seconds * 1000;
+      return Date.now();
+    }
+
+    function budgetDocId(categoryName) {
+      return categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+    }
+
+    function updateCloudInitBanner() {
+      const banner = document.getElementById("cloud-init-banner");
+      if (IS_CLOUD_MODE && currentUser && appState.wallets.length === 0) {
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    // Inisialisasi dompet & budget awal secara idempoten (aman jika ditekan berulang)
+    async function initializeDefaultCloudWorkspace() {
+      if (!IS_CLOUD_MODE || !fbDb || !currentUser) return;
+      try {
+        const defaultWallets = [
+          { id: "w_tunai", name: "Tunai", type: "cash", initialBalance: 0 },
+          { id: "w_bca", name: "BCA", type: "bank", initialBalance: 0 },
+          { id: "w_gopay", name: "GoPay", type: "ewallet", initialBalance: 0 }
+        ];
+
+        for (const w of defaultWallets) {
+          await setDoc(doc(fbDb, ...WORKSPACE_ROOT, "wallets", w.id), {
+            name: w.name,
+            type: w.type,
+            initialBalance: w.initialBalance,
+            createdByEmail: currentUser.email,
+            createdAt: serverTimestamp()
+          }, { merge: true });
+        }
+
+        const defaultBudgets = {
+          "Makan & Minum": 1500000,
+          "Kopi & Jajan": 300000,
+          "Transportasi": 500000,
+          "Tagihan & Rumah": 1500000,
+          "Belanja & Gaya Hidup": 500000,
+          "Hiburan": 300000
+        };
+
+        for (const [cat, limit] of Object.entries(defaultBudgets)) {
+          await setDoc(doc(fbDb, ...WORKSPACE_ROOT, "budgets", budgetDocId(cat)), {
+            category: cat,
+            limit,
+            updatedByEmail: currentUser.email,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        }
+
+        showToast("Dompet awal (Tunai, BCA, GoPay) & budget berhasil dibuat!", "success");
+      } catch (err) {
+        console.error("Gagal inisialisasi workspace:", err);
+        showToast("Gagal membuat dompet awal. Cek izin Firestore.", "error");
+      }
+    }
+
+    /********************************************************************
+     * AUTENTIKASI (CLOUD FIREBASE & DEMO SIMULASI)
+     ********************************************************************/
+    function mapFirebaseAuthError(code) {
+      const map = {
+        "auth/invalid-email": "Format email tidak valid.",
+        "auth/user-disabled": "Akun ini telah dinonaktifkan.",
+        "auth/user-not-found": "Akun email tidak terdaftar di Firebase.",
+        "auth/wrong-password": "Kata sandi yang Anda masukkan salah.",
+        "auth/invalid-credential": "Email atau kata sandi salah. Pastikan akun sudah dibuat di Firebase Console.",
+        "auth/too-many-requests": "Terlalu banyak percobaan gagal. Coba beberapa menit lagi.",
+        "auth/network-request-failed": "Koneksi internet terputus. Periksa jaringan Anda."
+      };
+      return map[code] || "Gagal masuk. Periksa email, kata sandi, dan konfigurasi Firebase Anda.";
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById("login-error");
+      document.getElementById("login-error-text").textContent = msg;
+      box.classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function hideLoginError() {
+      document.getElementById("login-error").classList.add("hidden");
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      hideLoginError();
+
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      const submitBtn = document.getElementById("login-submit-btn");
+
+      if (!email || !password) {
+        showLoginError("Email dan kata sandi wajib diisi.");
+        return;
+      }
+
+      if (IS_CLOUD_MODE) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>Memverifikasi akun...</span>`;
+        try {
+          await signInWithEmailAndPassword(fbAuth, email, password);
+          // onAuthStateChanged akan otomatis membuka aplikasi
+        } catch (err) {
+          console.error("Login error:", err);
+          showLoginError(mapFirebaseAuthError(err.code));
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke KasKu Cloud</span>`;
+          lucide.createIcons();
+        }
+      } else {
+        // Mode Simulasi: izinkan login langsung dengan email apa pun (atau preset user1/user2)
+        demoLogin(email);
+      }
+    }
+
+    function demoLogin(email) {
+      hideLoginError();
+      const profile = resolveUserProfile(email);
+      currentUser = profile;
+      try {
+        localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(profile));
+      } catch (_) {}
+      loadDemoState();
+      enterAppShell();
+      showToast(`Masuk sebagai ${profile.name} (Mode Simulasi)`, "success");
+    }
+
+    async function handleLogout() {
+      showConfirmModal(
+        "Keluar / Ganti User?",
+        `Anda sedang masuk sebagai ${currentUser?.name || "User"} (${currentUser?.email || ""}). Keluar untuk berganti akun?`,
+        "Keluar",
+        false,
+        async () => {
+          if (IS_CLOUD_MODE && fbAuth) {
+            clearCloudListeners();
+            try {
+              await signOut(fbAuth);
+            } catch (err) {
+              console.error("Logout error:", err);
+            }
+          } else {
+            try {
+              localStorage.removeItem(DEMO_SESSION_KEY);
+            } catch (_) {}
+            currentUser = null;
+            showLoginScreen();
+          }
+          showToast("Anda telah keluar dari akun.", "info");
+        }
+      );
+    }
+
+    function showLoginScreen() {
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("login-form").reset();
+      hideLoginError();
+
+      const badge = document.getElementById("login-mode-badge");
+      const demoPanel = document.getElementById("demo-login-panel");
+      const cloudNote = document.getElementById("cloud-login-note");
+
+      if (IS_CLOUD_MODE) {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 dot-pulse"></span><span>Firebase Cloud Live Aktif</span>`;
+        demoPanel.classList.add("hidden");
+        cloudNote.classList.remove("hidden");
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 dot-pulse"></span><span>Mode Preview Simulasi 2 User</span>`;
+        demoPanel.classList.remove("hidden");
+        cloudNote.classList.add("hidden");
+      }
+      lucide.createIcons();
+    }
+
+    function enterAppShell() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+
+      updateUserProfileUI();
+      updateConnectionBadgeUI();
+      updateMonthLabel();
+      updateCloudInitBanner();
+
+      // Tampilkan kartu pengaturan demo hanya pada Mode Simulasi
+      const demoCard = document.getElementById("demo-settings-card");
+      if (IS_CLOUD_MODE) demoCard.classList.add("hidden");
+      else demoCard.classList.remove("hidden");
+
+      switchTab(activeTab || "ringkasan");
+    }
+
+    function updateUserProfileUI() {
+      if (!currentUser) return;
+      const cls = getCreatorBadgeClasses(currentUser.email);
+
+      document.getElementById("header-user-name").textContent = currentUser.name;
+      document.getElementById("header-user-dot").className = `w-2 h-2 rounded-full ${cls.dot}`;
+
+      document.getElementById("sidebar-user-name").textContent = currentUser.name;
+      document.getElementById("sidebar-user-email").textContent = currentUser.email;
+      const av = document.getElementById("sidebar-user-avatar");
+      av.textContent = getUserInitials(currentUser.name);
+      av.className = `w-9 h-9 rounded-xl ${cls.avatar} flex items-center justify-center font-extrabold text-xs shrink-0`;
+    }
+
+    function updateConnectionBadgeUI() {
+      const badge = document.getElementById("connection-badge");
+      const dot = document.getElementById("connection-dot");
+      const text = document.getElementById("connection-text");
+      const hint = document.getElementById("sync-status-hint");
+
+      if (IS_CLOUD_MODE) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500 dot-pulse";
+        text.textContent = "Cloud Live";
+        hint.textContent = "Sinkronisasi real-time Firebase Firestore aktif";
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200";
+        dot.className = "w-2 h-2 rounded-full bg-amber-500 dot-pulse";
+        text.textContent = "Mode Simulasi (Pasang Config Firebase di kode untuk Cloud Live)";
+        hint.textContent = "Data simulasi disimpan lokal di browser";
+      }
+    }
+
+    /********************************************************************
+     * PERHITUNGAN SALDO ANTI-BENTROK & UTILITAS FORMAT
+     ********************************************************************/
+    // PRINSIP DATA VALID: Saldo setiap dompet SELALU dihitung dinamis dari
+    // initialBalance + Pemasukan - Pengeluaran + Transfer Masuk - Transfer Keluar
+    function computeWalletBalance(walletId) {
+      const wallet = appState.wallets.find(w => w.id === walletId);
+      if (!wallet) return 0;
+      let balance = Number(wallet.initialBalance) || 0;
+      for (const tx of appState.transactions) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "income" && tx.walletId === walletId) {
+          balance += amt;
+        } else if (tx.type === "expense" && tx.walletId === walletId) {
+          balance -= amt;
+        } else if (tx.type === "transfer") {
+          if (tx.walletId === walletId) balance -= amt;
+          if (tx.toWalletId === walletId) balance += amt;
+        }
+      }
+      return balance;
+    }
+
+    function getTotalNetBalance() {
+      return appState.wallets.reduce((sum, w) => sum + computeWalletBalance(w.id), 0);
+    }
+
+    function getMonthTransactions(year = selectedYear, month = selectedMonth) {
+      const prefix = `${year}-${String(month + 1).padStart(2, "0")}`;
+      return appState.transactions
+        .filter(tx => tx.date && tx.date.startsWith(prefix))
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    }
+
+    function formatRupiah(amount, allowMask = true) {
+      if (allowMask && privacyMode) return "Rp ••••••";
+      const val = Number(amount) || 0;
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(val);
+    }
+
+    function parseRupiahInput(str) {
+      if (!str) return 0;
+      const digits = String(str).replace(/[^\d]/g, "");
+      return parseInt(digits, 10) || 0;
+    }
+
+    function formatAmountInput(input) {
+      const val = parseRupiahInput(input.value);
+      input.value = val > 0 ? val.toLocaleString("id-ID") : "";
+    }
+
+    function getCategoryMeta(type, categoryName) {
+      if (type === "transfer") {
+        return { name: "Transfer", icon: "arrow-left-right", color: "#0284c7" };
+      }
+      const list = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      return list.find(c => c.name === categoryName) || { name: categoryName || "Lainnya", icon: "tag", color: "#64748b" };
+    }
+
+    function getWalletById(id) {
+      return appState.wallets.find(w => w.id === id);
+    }
+
+    function getWalletIcon(type) {
+      if (type === "cash") return "banknote";
+      if (type === "ewallet") return "smartphone";
+      return "landmark";
+    }
+
+    function getWalletTypeLabel(type) {
+      if (type === "cash") return "Tunai";
+      if (type === "ewallet") return "E-Wallet";
+      return "Rekening Bank";
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate() - 1);
+
+      const sameDay = (a, b) =>
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate();
+
+      const formatted = `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+      if (sameDay(d, today)) return `Hari Ini, ${formatted}`;
+      if (sameDay(d, yesterday)) return `Kemarin, ${formatted}`;
+      return formatted;
+    }
+
+    function formatTimeHHMM(ms) {
+      if (!ms) return "";
+      const d = new Date(ms);
+      if (isNaN(d.getTime())) return "";
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /********************************************************************
+     * NAVIGASI TAB & KONTROL HEADER
+     ********************************************************************/
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.getElementById("header-title").textContent = TAB_META[tabName].title;
+      document.getElementById("header-subtitle").textContent = TAB_META[tabName].subtitle;
+
+      document.querySelectorAll(".nav-btn-desktop").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
+          isActive
+            ? "bg-emerald-600 text-white shadow-sm"
+            : "text-slate-300 hover:bg-slate-800 hover:text-white"
+        }`;
+      });
+
+      document.querySelectorAll(".nav-btn-mobile").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-colors ${
+          isActive ? "text-emerald-600" : "text-slate-400 hover:text-slate-600"
+        }`;
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderCurrentView();
+    }
+
+    function changeMonth(delta) {
+      selectedMonth += delta;
+      if (selectedMonth < 0) {
+        selectedMonth = 11;
+        selectedYear -= 1;
+      } else if (selectedMonth > 11) {
+        selectedMonth = 0;
+        selectedYear += 1;
+      }
+      updateMonthLabel();
+      renderCurrentView();
+    }
+
+    function updateMonthLabel() {
+      document.getElementById("current-month-label").textContent =
+        `${MONTH_NAMES[selectedMonth].slice(0, 3)} ${selectedYear}`;
+    }
+
+    function togglePrivacy() {
+      privacyMode = !privacyMode;
+      const iconEl = document.getElementById("privacy-icon");
+      iconEl.setAttribute("data-lucide", privacyMode ? "eye-off" : "eye");
+      renderCurrentView();
+      lucide.createIcons();
+    }
+
+    function setBarChartMode(mode) {
+      barChartMode = mode;
+      renderRingkasanTab();
+      lucide.createIcons();
+    }
+
+    function renderCurrentView() {
+      if (!currentUser) return;
+      if (activeTab === "ringkasan") renderRingkasanTab();
+      else if (activeTab === "transaksi") renderTransactionsTab();
+      else if (activeTab === "dompet") renderWalletsBudgetTab();
+      lucide.createIcons();
+    }
+
+    /********************************************************************
+     * RENDER TAB 1: RINGKASAN (DASHBOARD + METRIK + CHART.JS)
+     ********************************************************************/
+    function renderRingkasanTab() {
+      const monthTx = getMonthTransactions();
+      const expenses = monthTx.filter(t => t.type === "expense");
+      const totalIncome = monthTx.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
+      const consumptionExpense = expenses
+        .filter(t => t.classification !== "savings")
+        .reduce((s, t) => s + t.amount, 0);
+
+      const netBalance = getTotalNetBalance();
+      const monthlyNet = totalIncome - totalExpense;
+
+      // 1. Kartu Hero Saldo
+      document.getElementById("total-net-balance").textContent = formatRupiah(netBalance);
+      document.getElementById("month-income-total").textContent = formatRupiah(totalIncome);
+      document.getElementById("month-expense-total").textContent = formatRupiah(totalExpense);
+
+      const badge = document.getElementById("dashboard-cashflow-badge");
+      if (monthlyNet >= 0) {
+        badge.textContent = `Surplus ${formatRupiah(monthlyNet)}`;
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/25";
+      } else {
+        badge.textContent = `Defisit ${formatRupiah(Math.abs(monthlyNet))}`;
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500/30 text-rose-100 border border-rose-300/25";
+      }
+
+      // 2. Kartu Dompet Cepat
+      const walletsGrid = document.getElementById("dashboard-wallets-grid");
+      if (appState.wallets.length === 0) {
+        walletsGrid.innerHTML = `<div class="col-span-3 w-full text-center py-6 text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Belum ada dompet. Tambah dompet di tab Dompet & Budget.</div>`;
+      } else {
+        walletsGrid.innerHTML = appState.wallets.map(w => {
+          const bal = computeWalletBalance(w.id);
+          const colorStyle = w.type === "bank"
+            ? "bg-indigo-50 text-indigo-700"
+            : w.type === "ewallet"
+              ? "bg-sky-50 text-sky-700"
+              : "bg-emerald-50 text-emerald-700";
+
+          return `
+            <div class="min-w-[165px] sm:min-w-0 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-8 h-8 rounded-xl ${colorStyle} flex items-center justify-center shrink-0">
+                  <i data-lucide="${getWalletIcon(w.type)}" class="w-4 h-4"></i>
+                </span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${getWalletTypeLabel(w.type)}</span>
+              </div>
+              <div class="mt-3">
+                <p class="text-xs font-semibold text-slate-500 truncate">${escapeHTML(w.name)}</p>
+                <p class="text-sm sm:text-base font-extrabold ${bal < 0 ? "text-rose-600" : "text-slate-900"} mt-0.5 truncate">${formatRupiah(bal)}</p>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 3. Metrik Pintar (Savings Rate, Burn Rate, Ketahanan Saldo)
+      let savingsRate = 0;
+      if (totalIncome > 0) {
+        savingsRate = Math.round(((totalIncome - consumptionExpense) / totalIncome) * 100);
+      }
+      const savingsEl = document.getElementById("metric-savings-rate");
+      const savingsDesc = document.getElementById("metric-savings-desc");
+      savingsEl.textContent = `${savingsRate}%`;
+      if (totalIncome === 0) {
+        savingsEl.className = "text-2xl font-extrabold text-slate-400 mt-2";
+        savingsDesc.textContent = "Catat pemasukan untuk menghitung rasio";
+      } else if (savingsRate >= 20) {
+        savingsEl.className = "text-2xl font-extrabold text-emerald-600 mt-2";
+        savingsDesc.textContent = "Sehat! Melampaui target minimal ≥ 20%";
+      } else if (savingsRate > 0) {
+        savingsEl.className = "text-2xl font-extrabold text-amber-600 mt-2";
+        savingsDesc.textContent = "Cukup baik, usahakan mencapai ≥ 20%";
+      } else {
+        savingsEl.className = "text-2xl font-extrabold text-rose-600 mt-2";
+        savingsDesc.textContent = "Waspada, pengeluaran melebihi pemasukan";
+      }
+
+      const now = new Date();
+      let daysElapsed = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+      if (selectedYear === now.getFullYear() && selectedMonth === now.getMonth()) {
+        daysElapsed = Math.max(1, now.getDate());
+      }
+      const burnRate = Math.round(consumptionExpense / daysElapsed);
+      document.getElementById("metric-burn-rate").textContent = formatRupiah(burnRate);
+      document.getElementById("metric-burn-desc").textContent = `Rata-rata biaya hidup (${daysElapsed} hari berjalan)`;
+
+      const runwayEl = document.getElementById("metric-runway");
+      const runwayDesc = document.getElementById("metric-runway-desc");
+      if (burnRate <= 0) {
+        runwayEl.textContent = netBalance > 0 ? "Aman" : "0 Hari";
+        runwayDesc.textContent = "Belum ada belanja konsumsi bulan ini";
+      } else if (netBalance <= 0) {
+        runwayEl.textContent = "0 Hari";
+        runwayDesc.textContent = "Total saldo bersih habis atau negatif";
+      } else {
+        const daysLeft = Math.floor(netBalance / burnRate);
+        runwayEl.textContent = `${daysLeft.toLocaleString("id-ID")} Hari`;
+        runwayDesc.textContent = `Setara ~${(daysLeft / 30).toFixed(1)} bulan tanpa pemasukan baru`;
+      }
+
+      // 4. Evaluasi Aturan 50 / 30 / 20
+      const needsTotal = expenses.filter(t => t.classification === "needs").reduce((s, t) => s + t.amount, 0);
+      const wantsTotal = expenses.filter(t => t.classification === "wants").reduce((s, t) => s + t.amount, 0);
+      const explicitSavings = expenses.filter(t => t.classification === "savings").reduce((s, t) => s + t.amount, 0);
+      const unspentSurplus = Math.max(0, totalIncome - totalExpense);
+      const totalSavingsPool = explicitSavings + unspentSurplus;
+
+      const base = totalIncome > 0 ? totalIncome : Math.max(1, totalExpense);
+      document.getElementById("rule-base-subtitle").textContent = totalIncome > 0
+        ? `Dihitung dari total pemasukan (${formatRupiah(totalIncome)})`
+        : "Belum ada pemasukan; proporsi dihitung dari pengeluaran";
+
+      const needsPct = (totalIncome > 0 || totalExpense > 0) ? Math.round((needsTotal / base) * 100) : 0;
+      const wantsPct = (totalIncome > 0 || totalExpense > 0) ? Math.round((wantsTotal / base) * 100) : 0;
+      const savingsPct = totalIncome > 0
+        ? Math.round((totalSavingsPool / base) * 100)
+        : (totalExpense > 0 ? Math.round((explicitSavings / base) * 100) : 0);
+
+      document.getElementById("rule-needs-pct").textContent = `${needsPct}%`;
+      document.getElementById("rule-needs-amt").textContent = `(${formatRupiah(needsTotal)})`;
+      const needsBar = document.getElementById("rule-needs-bar");
+      needsBar.style.width = `${Math.min(100, needsPct)}%`;
+      needsBar.className = `h-full rounded-full transition-all duration-500 ${needsPct > 50 ? "bg-rose-500" : "bg-emerald-600"}`;
+      document.getElementById("rule-needs-status").textContent = needsPct <= 50
+        ? "Ideal — porsi kebutuhan pokok masih sehat."
+        : `Melebihi batas 50% sebesar ${needsPct - 50}%.`;
+
+      document.getElementById("rule-wants-pct").textContent = `${wantsPct}%`;
+      document.getElementById("rule-wants-amt").textContent = `(${formatRupiah(wantsTotal)})`;
+      const wantsBar = document.getElementById("rule-wants-bar");
+      wantsBar.style.width = `${Math.min(100, wantsPct)}%`;
+      wantsBar.className = `h-full rounded-full transition-all duration-500 ${wantsPct > 30 ? "bg-rose-500" : "bg-amber-500"}`;
+      document.getElementById("rule-wants-status").textContent = wantsPct <= 30
+        ? "Terkendali — gaya hidup & hiburan masih wajar."
+        : `Melebihi batas 30% sebesar ${wantsPct - 30}%.`;
+
+      document.getElementById("rule-savings-pct").textContent = `${savingsPct}%`;
+      document.getElementById("rule-savings-amt").textContent = `(${formatRupiah(totalIncome > 0 ? totalSavingsPool : explicitSavings)})`;
+      const savingsBar = document.getElementById("rule-savings-bar");
+      savingsBar.style.width = `${Math.min(100, savingsPct)}%`;
+      savingsBar.className = `h-full rounded-full transition-all duration-500 ${savingsPct >= 20 ? "bg-teal-500" : "bg-amber-500"}`;
+      document.getElementById("rule-savings-status").textContent = savingsPct >= 20
+        ? "Bagus! Target tabungan & investasi ≥ 20% terpenuhi."
+        : `Kurang ${20 - savingsPct}% lagi untuk mencapai target minimal 20%.`;
+
+      // 5. Detektor Kebocoran Halus (Latte Factor) & Kontribusi User
+      const catTotals = {};
+      expenses.forEach(tx => {
+        catTotals[tx.category] = (catTotals[tx.category] || 0) + tx.amount;
+      });
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      if (sortedCats.length > 0) {
+        const [topCatName, topCatVal] = sortedCats[0];
+        const topCatCount = expenses.filter(t => t.category === topCatName).length;
+        const topCatPct = totalExpense > 0 ? Math.round((topCatVal / totalExpense) * 100) : 0;
+        document.getElementById("leak-top-cat").textContent = topCatName;
+        document.getElementById("leak-top-pct").textContent = `${topCatPct}%`;
+        document.getElementById("leak-top-amount").textContent = formatRupiah(topCatVal);
+        document.getElementById("leak-top-count").textContent = `${topCatCount} transaksi bulan ini`;
+      } else {
+        document.getElementById("leak-top-cat").textContent = "Belum ada";
+        document.getElementById("leak-top-pct").textContent = "0%";
+        document.getElementById("leak-top-amount").textContent = formatRupiah(0);
+        document.getElementById("leak-top-count").textContent = "0 transaksi";
+      }
+
+      const smallTxs = expenses.filter(t => t.amount < 50000);
+      const smallTotal = smallTxs.reduce((s, t) => s + t.amount, 0);
+      document.getElementById("leak-small-total").textContent = formatRupiah(smallTotal);
+      document.getElementById("leak-small-count").textContent = `${smallTxs.length}x`;
+      document.getElementById("leak-small-yearly").textContent = `Proyeksi 1 tahun: ${formatRupiah(smallTotal * 12)}`;
+
+      // Ringkasan kontribusi per user pada bulan ini
+      const userStats = computeUserContributionStats(monthTx);
+      const contribContainer = document.getElementById("user-contribution-summary");
+      contribContainer.innerHTML = userStats.map(u => {
+        const dotColor = u.color === "emerald" ? "bg-emerald-400" : u.color === "indigo" ? "bg-indigo-400" : "bg-slate-400";
+        return `
+          <div class="rounded-lg bg-white/5 px-3 py-2 border border-white/10">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+              <span class="font-bold text-white truncate">${escapeHTML(u.name)}</span>
+            </div>
+            <p class="text-sm font-extrabold text-emerald-200 mt-1">${formatRupiah(u.expense)}</p>
+            <p class="text-[10px] text-slate-300/80">${u.count} catatan bulan ini</p>
+          </div>
+        `;
+      }).join("");
+
+      // 6. Grafik Donut Pengeluaran per Kategori
+      renderDonutChart(sortedCats, totalExpense);
+
+      // 7. Grafik Bar (Arus Kas Mingguan / Perbandingan User 1 vs User 2)
+      renderComparisonBarChart(monthTx, userStats, monthlyNet);
+
+      // 8. Daftar 5 Transaksi Terbaru
+      const recentEl = document.getElementById("recent-transactions-list");
+      const recentList = [...appState.transactions]
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAtMs || 0) - (a.createdAtMs || 0))
+        .slice(0, 5);
+
+      if (recentList.length === 0) {
+        recentEl.innerHTML = `
+          <div class="py-10 text-center text-slate-400">
+            <i data-lucide="receipt" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+            <p class="text-xs font-semibold">Belum ada transaksi tercatat</p>
+            <button onclick="window.kasku.openTxModal()" class="mt-3 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">
+              + Catat Transaksi Pertama
+            </button>
+          </div>
+        `;
+      } else {
+        recentEl.innerHTML = recentList.map(tx => buildTransactionRowHTML(tx, false)).join("");
+      }
+    }
+
+    function computeUserContributionStats(monthTx) {
+      const map = new Map();
+      // Masukkan default 2 user dari USER_LABELS agar selalu muncul rapi
+      Object.entries(USER_LABELS).forEach(([email, info]) => {
+        const key = email.toLowerCase();
+        map.set(key, { email: key, name: info.name, color: info.color || "emerald", income: 0, expense: 0, count: 0 });
+      });
+
+      monthTx.forEach(tx => {
+        const emailKey = String(tx.createdByEmail || "").toLowerCase() || "unknown";
+        if (!map.has(emailKey)) {
+          const prof = resolveUserProfile(emailKey);
+          map.set(emailKey, {
+            email: emailKey,
+            name: tx.createdByName || prof.name,
+            color: prof.color,
+            income: 0,
+            expense: 0,
+            count: 0
+          });
+        }
+        const entry = map.get(emailKey);
+        entry.count += 1;
+        if (tx.type === "income") entry.income += tx.amount;
+        else if (tx.type === "expense") entry.expense += tx.amount;
+      });
+
+      return Array.from(map.values());
+    }
+
+    function renderDonutChart(sortedCats, totalExpense) {
+      const donutCanvas = document.getElementById("expenseDonutChart");
+      const donutEmpty = document.getElementById("donut-empty-state");
+      const legendList = document.getElementById("donut-legend-list");
+
+      if (donutChartInstance) {
+        donutChartInstance.destroy();
+        donutChartInstance = null;
+      }
+
+      if (sortedCats.length === 0) {
+        donutCanvas.classList.add("hidden");
+        donutEmpty.classList.remove("hidden");
+        legendList.innerHTML = "";
+        return;
+      }
+
+      donutCanvas.classList.remove("hidden");
+      donutEmpty.classList.add("hidden");
+
+      const labels = sortedCats.map(([name]) => name);
+      const dataVals = sortedCats.map(([, val]) => val);
+      const colors = sortedCats.map(([name]) => getCategoryMeta("expense", name).color);
+
+      donutChartInstance = new Chart(donutCanvas, {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets: [{
+            data: dataVals,
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: "#ffffff",
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "65%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.raw;
+                  const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
+                  return ` ${ctx.label}: ${formatRupiah(val, false)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      legendList.innerHTML = sortedCats.map(([name, val]) => {
+        const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
+        const color = getCategoryMeta("expense", name).color;
+        return `
+          <div class="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
+              <span class="font-semibold text-slate-700 truncate">${escapeHTML(name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-slate-900">${formatRupiah(val)}</span>
+              <span class="text-[11px] font-bold text-slate-400 w-9 text-right">${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderComparisonBarChart(monthTx, userStats, monthlyNet) {
+      document.querySelectorAll(".bar-mode-btn").forEach(btn => {
+        const active = btn.dataset.barmode === barChartMode;
+        btn.className = `bar-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+          active ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-700"
+        }`;
+      });
+
+      const netBadge = document.getElementById("analysis-net-badge");
+      netBadge.textContent = `${monthlyNet >= 0 ? "Surplus" : "Defisit"} ${formatRupiah(Math.abs(monthlyNet))}`;
+      netBadge.className = `font-extrabold ${monthlyNet >= 0 ? "text-emerald-600" : "text-rose-600"}`;
+
+      const canvas = document.getElementById("comparisonBarChart");
+      if (barChartInstance) {
+        barChartInstance.destroy();
+        barChartInstance = null;
+      }
+
+      let labels, datasets;
+      if (barChartMode === "users") {
+        document.getElementById("bar-chart-title").textContent = "Kontribusi User 1 vs User 2";
+        document.getElementById("bar-chart-subtitle").textContent = "Perbandingan pemasukan & pengeluaran per pencatat";
+        labels = userStats.map(u => u.name);
+        datasets = [
+          {
+            label: "Pemasukan",
+            data: userStats.map(u => u.income),
+            backgroundColor: "#059669",
+            borderRadius: 8,
+            barPercentage: 0.65
+          },
+          {
+            label: "Pengeluaran",
+            data: userStats.map(u => u.expense),
+            backgroundColor: "#6366f1",
+            borderRadius: 8,
+            barPercentage: 0.65
+          }
+        ];
+      } else {
+        document.getElementById("bar-chart-title").textContent = "Pemasukan vs Pengeluaran";
+        document.getElementById("bar-chart-subtitle").textContent = "Perbandingan arus kas per minggu di bulan dipilih";
+
+        const weeklyIncome = [0, 0, 0, 0];
+        const weeklyExpense = [0, 0, 0, 0];
+        monthTx.forEach(tx => {
+          const day = parseInt(tx.date.split("-")[2], 10) || 1;
+          const idx = Math.min(3, Math.floor((day - 1) / 7));
+          if (tx.type === "income") weeklyIncome[idx] += tx.amount;
+          else if (tx.type === "expense") weeklyExpense[idx] += tx.amount;
+        });
+
+        labels = ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"];
+        datasets = [
+          {
+            label: "Pemasukan",
+            data: weeklyIncome,
+            backgroundColor: "#059669",
+            borderRadius: 8,
+            barPercentage: 0.7
+          },
+          {
+            label: "Pengeluaran",
+            data: weeklyExpense,
+            backgroundColor: "#f43f5e",
+            borderRadius: 8,
+            barPercentage: 0.7
+          }
+        ];
+      }
+
+      barChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "top",
+              align: "end",
+              labels: { boxWidth: 10, usePointStyle: true, font: { family: "Inter", size: 11, weight: "600" } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formatRupiah(ctx.raw, false)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { family: "Inter", size: 11 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                font: { family: "Inter", size: 11 },
+                callback: (val) => {
+                  if (val >= 1000000) return `Rp ${(val / 1000000).toFixed(1)}jt`;
+                  if (val >= 1000) return `Rp ${(val / 1000).toFixed(0)}rb`;
+                  return `Rp ${val}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Komponen Baris Transaksi lengkap dengan Audit Trail Pencatat
+    function buildTransactionRowHTML(tx, showDelete = false) {
+      const meta = getCategoryMeta(tx.type, tx.category);
+      const wallet = getWalletById(tx.walletId);
+      const toWallet = tx.toWalletId ? getWalletById(tx.toWalletId) : null;
+
+      let amountClass = "text-rose-600";
+      let amountPrefix = "-";
+      if (tx.type === "income") {
+        amountClass = "text-emerald-600";
+        amountPrefix = "+";
+      } else if (tx.type === "transfer") {
+        amountClass = "text-sky-600";
+        amountPrefix = "";
+      }
+
+      const walletInfo = tx.type === "transfer"
+        ? `${wallet ? wallet.name : "Dompet"} → ${toWallet ? toWallet.name : "Dompet"}`
+        : (wallet ? wallet.name : "Dompet");
+
+      const clsBadge = tx.type === "expense" && tx.classification && CLASSIFICATION_LABELS[tx.classification]
+        ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${CLASSIFICATION_LABELS[tx.classification].bg}">${CLASSIFICATION_LABELS[tx.classification].label}</span>`
+        : "";
+
+      // Audit Trail Badge (Nama Pencatat + Warna User)
+      const creatorName = tx.createdByName || resolveUserProfile(tx.createdByEmail).name;
+      const creatorStyle = getCreatorBadgeClasses(tx.createdByEmail);
+      const timeLabel = formatTimeHHMM(tx.createdAtMs);
+
+      return `
+        <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${meta.color}18; color: ${meta.color};">
+              <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(tx.category)}</p>
+                ${clsBadge}
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${creatorStyle.badge}">
+                  <span class="w-1.5 h-1.5 rounded-full ${creatorStyle.dot}"></span>
+                  ${escapeHTML(creatorName)}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 truncate mt-0.5">
+                ${escapeHTML(tx.note || walletInfo)}
+              </p>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5 flex-wrap">
+                <span>${escapeHTML(walletInfo)}</span>
+                <span>•</span>
+                <span>${formatDateIndo(tx.date)}${timeLabel ? ` • ${timeLabel}` : ""}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <p class="text-sm font-extrabold ${amountClass} text-right whitespace-nowrap">
+              ${amountPrefix}${formatRupiah(tx.amount)}
+            </p>
+            ${showDelete ? `
+              <button onclick="window.kasku.confirmDeleteTx('${tx.id}')" title="Hapus Transaksi" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    /********************************************************************
+     * RENDER TAB 2: TRANSAKSI + FILTER PENCATAT + EXPORT CSV
+     ********************************************************************/
+    function setTxTypeFilter(type) {
+      txFilterType = type;
+      renderTransactionsTab();
+    }
+
+    function populateTransactionFilters() {
+      // Dropdown Dompet
+      const wSel = document.getElementById("filter-wallet");
+      const curW = wSel.value || "all";
+      wSel.innerHTML = `<option value="all">Semua Dompet</option>` +
+        appState.wallets.map(w => `<option value="${w.id}">${escapeHTML(w.name)}</option>`).join("");
+      if (Array.from(wSel.options).some(o => o.value === curW)) wSel.value = curW;
+
+      // Dropdown Pencatat (Semua User / User 1 / User 2 + user lain jika ada)
+      const cSel = document.getElementById("filter-creator");
+      const curC = cSel.value || "all";
+      const creatorsMap = new Map();
+      Object.entries(USER_LABELS).forEach(([email, info]) => {
+        creatorsMap.set(email.toLowerCase(), info.name);
+      });
+      appState.transactions.forEach(tx => {
+        const em = String(tx.createdByEmail || "").toLowerCase();
+        if (em && !creatorsMap.has(em)) {
+          creatorsMap.set(em, tx.createdByName || resolveUserProfile(em).name);
+        }
+      });
+
+      cSel.innerHTML = `<option value="all">Semua User</option>` +
+        Array.from(creatorsMap.entries()).map(([email, name]) =>
+          `<option value="${escapeHTML(email)}">${escapeHTML(name)}</option>`
+        ).join("");
+      if (Array.from(cSel.options).some(o => o.value === curC)) cSel.value = curC;
+    }
+
+    function renderTransactionsTab() {
+      populateTransactionFilters();
+
+      document.querySelectorAll(".tx-filter-pill").forEach(btn => {
+        const isActive = btn.dataset.type === txFilterType;
+        btn.className = `tx-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+          isActive
+            ? "bg-emerald-600 text-white shadow-sm"
+            : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+        }`;
+      });
+
+      const searchQ = (document.getElementById("filter-search").value || "").trim().toLowerCase();
+      const walletFilter = document.getElementById("filter-wallet").value;
+      const creatorFilter = document.getElementById("filter-creator").value;
+
+      const monthTx = getMonthTransactions();
+      const filtered = monthTx.filter(tx => {
+        if (txFilterType !== "all" && tx.type !== txFilterType) return false;
+        if (walletFilter !== "all" && tx.walletId !== walletFilter && tx.toWalletId !== walletFilter) return false;
+        if (creatorFilter !== "all" && String(tx.createdByEmail || "").toLowerCase() !== creatorFilter) return false;
+        if (searchQ) {
+          const hay = `${tx.category} ${tx.note || ""} ${tx.amount} ${tx.createdByName || ""} ${tx.createdByEmail || ""}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("tx-count-label").textContent =
+        `Menampilkan ${filtered.length} transaksi di ${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+
+      const sumIn = filtered.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const sumOut = filtered.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      document.getElementById("tx-filtered-sum").textContent =
+        `Masuk: ${formatRupiah(sumIn)} • Keluar: ${formatRupiah(sumOut)}`;
+
+      const container = document.getElementById("grouped-transactions-container");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/80 py-14 text-center text-slate-400">
+            <i data-lucide="search-x" class="w-11 h-11 mx-auto mb-2 opacity-40"></i>
+            <p class="text-sm font-bold text-slate-600">Tidak ada transaksi ditemukan</p>
+            <p class="text-xs mt-1">Ubah filter pencarian atau catat transaksi baru melalui tombol "+"</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(tx => {
+        if (!groups[tx.date]) groups[tx.date] = [];
+        groups[tx.date].push(tx);
+      });
+      const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map(date => {
+        const items = groups[date];
+        const dayNet = items.reduce((s, t) => {
+          if (t.type === "income") return s + t.amount;
+          if (t.type === "expense") return s - t.amount;
+          return s;
+        }, 0);
+        const dayNetColor = dayNet >= 0 ? "text-emerald-600" : "text-rose-600";
+        const dayNetPrefix = dayNet > 0 ? "+" : "";
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-3 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">${formatDateIndo(date)}</span>
+              <span class="text-xs font-bold ${dayNetColor}">${dayNetPrefix}${formatRupiah(dayNet)}</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${items.map(tx => buildTransactionRowHTML(tx, true)).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function exportToCSV() {
+      const monthTx = getMonthTransactions();
+      if (monthTx.length === 0) {
+        showToast("Tidak ada transaksi pada bulan ini untuk diekspor.", "error");
+        return;
+      }
+
+      const headers = [
+        "Tanggal", "Tipe", "Kategori", "Klasifikasi",
+        "Dompet", "Dompet Tujuan", "Nominal", "Catatan", "Dicatat Oleh"
+      ];
+      const typeMap = { expense: "Pengeluaran", income: "Pemasukan", transfer: "Transfer" };
+      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+      const rows = monthTx.map(tx => {
+        const wFrom = getWalletById(tx.walletId)?.name || "-";
+        const wTo = tx.toWalletId ? (getWalletById(tx.toWalletId)?.name || "-") : "-";
+        const cls = tx.classification ? (CLASSIFICATION_LABELS[tx.classification]?.label || "-") : "-";
+        const creator = tx.createdByName
+          ? `${tx.createdByName} (${tx.createdByEmail || "-"})`
+          : (tx.createdByEmail || "-");
+
+        return [
+          tx.date,
+          typeMap[tx.type] || tx.type,
+          tx.category,
+          cls,
+          wFrom,
+          wTo,
+          tx.amount,
+          tx.note || "",
+          creator
+        ].map(csvEscape).join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KasKuCloud_${MONTH_NAMES[selectedMonth]}_${selectedYear}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File CSV berhasil diunduh!", "success");
+    }
+
+    /********************************************************************
+     * RENDER TAB 3: DOMPET, BUDGET & GOALS
+     ********************************************************************/
+    function renderWalletsBudgetTab() {
+      // 1. Daftar Dompet
+      const wGrid = document.getElementById("manage-wallets-grid");
+      if (appState.wallets.length === 0) {
+        wGrid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">Belum ada dompet. Klik tombol "+ Tambah Dompet" di atas.</div>`;
+      } else {
+        wGrid.innerHTML = appState.wallets.map(w => {
+          const actualBal = computeWalletBalance(w.id);
+          return `
+            <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="${getWalletIcon(w.type)}" class="w-4 h-4"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(w.name)}</h4>
+                    <span class="text-[11px] text-slate-500">${getWalletTypeLabel(w.type)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="window.kasku.openEditWalletModal('${w.id}')" title="Edit Saldo Awal" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  ${appState.wallets.length > 1 ? `
+                    <button onclick="window.kasku.confirmDeleteWallet('${w.id}')" title="Hapus Dompet" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  ` : ""}
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-200/70 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-slate-500">Saldo Awal:</span>
+                  <span class="font-semibold text-slate-700">${formatRupiah(w.initialBalance)}</span>
+                </div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-[11px] font-bold text-slate-600">Saldo Aktual:</span>
+                  <span class="text-base font-extrabold ${actualBal < 0 ? "text-rose-600" : "text-slate-900"}">${formatRupiah(actualBal)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 2. Budget per Kategori
+      const monthExpenses = getMonthTransactions().filter(t => t.type === "expense");
+      const spentByCat = {};
+      monthExpenses.forEach(t => {
+        spentByCat[t.category] = (spentByCat[t.category] || 0) + t.amount;
+      });
+
+      const budgetCategories = EXPENSE_CATEGORIES.filter(c => c.name !== "Tabungan & Investasi");
+      const totalBudgetAll = budgetCategories.reduce((s, c) => s + (Number(appState.budgets[c.name]) || 0), 0);
+      document.getElementById("total-budget-summary").textContent = `Total Budget: ${formatRupiah(totalBudgetAll)}`;
+
+      const bList = document.getElementById("budgets-list");
+      bList.innerHTML = budgetCategories.map(cat => {
+        const limit = Number(appState.budgets[cat.name]) || 0;
+        const spent = spentByCat[cat.name] || 0;
+        const pct = limit > 0 ? Math.round((spent / limit) * 100) : (spent > 0 ? 100 : 0);
+
+        let barColor = "bg-emerald-500";
+        let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Aman (${pct}%)</span>`;
+        if (limit === 0) {
+          barColor = "bg-slate-300";
+          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">Belum diatur</span>`;
+        } else if (pct >= 100) {
+          barColor = "bg-rose-500";
+          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">Over-budget (${pct}%)</span>`;
+        } else if (pct >= 75) {
+          barColor = "bg-amber-500";
+          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">Hampir Habis (${pct}%)</span>`;
+        }
+
+        const remaining = limit - spent;
+
+        return `
+          <div class="rounded-2xl p-4 bg-slate-50/70 border border-slate-200/80">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${cat.color}18; color: ${cat.color};">
+                  <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(cat.name)}</p>
+                  ${statusBadge}
+                </div>
+              </div>
+              <button onclick="window.kasku.openBudgetModal('${escapeHTML(cat.name)}', ${limit})" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition-colors shrink-0">
+                Atur
+              </button>
+            </div>
+
+            <div class="h-2.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${Math.min(100, pct)}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] mt-2">
+              <span class="text-slate-700 font-semibold">Terpakai: ${formatRupiah(spent)}</span>
+              <span class="text-slate-500">Batas: ${formatRupiah(limit)}</span>
+            </div>
+            ${limit > 0 ? `
+              <p class="text-[11px] mt-1 font-medium ${remaining < 0 ? "text-rose-600" : "text-slate-400"}">
+                ${remaining >= 0 ? `Sisa budget: ${formatRupiah(remaining)}` : `Melebihi batas: ${formatRupiah(Math.abs(remaining))}`}
+              </p>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // 3. Target Tabungan (Goals)
+      const gList = document.getElementById("goals-list");
+      if (appState.goals.length === 0) {
+        gList.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">Belum ada target tabungan. Klik "+ Target Baru" untuk memulai.</div>`;
+      } else {
+        gList.innerHTML = appState.goals.map(g => {
+          const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100)) : 0;
+          const isDone = pct >= 100;
+          return `
+            <div class="rounded-2xl p-4 bg-slate-50/70 border border-slate-200/80 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHTML(g.name)}</h4>
+                    <p class="text-[11px] font-bold ${isDone ? "text-emerald-600" : "text-teal-700"} mt-0.5">
+                      ${isDone ? "Target Tercapai!" : `${pct}% tercapai`}
+                    </p>
+                  </div>
+                  <button onclick="window.kasku.confirmDeleteGoal('${g.id}')" title="Hapus Target" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div class="h-3 w-full bg-slate-200/80 rounded-full overflow-hidden mt-3">
+                  <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs mt-2">
+                  <span class="font-extrabold text-slate-800">${formatRupiah(g.currentAmount)}</span>
+                  <span class="text-slate-500">dari ${formatRupiah(g.targetAmount)}</span>
+                </div>
+              </div>
+
+              <button onclick="window.kasku.openGoalTopupModal('${g.id}')" class="mt-4 w-full py-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>Alokasi Dana</span>
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    /********************************************************************
+     * MODAL CATAT TRANSAKSI & VALIDASI KETAT
+     ********************************************************************/
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openTxModal() {
+      if (appState.wallets.length === 0) {
+        showToast("Tambahkan atau inisialisasi dompet terlebih dahulu.", "error");
+        switchTab("dompet");
+        return;
+      }
+
+      document.getElementById("tx-form").reset();
+      document.getElementById("tx-error-msg").classList.add("hidden");
+      document.getElementById("tx-modal-creator-hint").textContent =
+        `Dicatat atas nama ${currentUser?.name || "User"} (${currentUser?.email || ""})`;
+
+      const today = new Date();
+      document.getElementById("tx-date-input").value =
+        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+      const wOptions = appState.wallets.map(w =>
+        `<option value="${w.id}">${escapeHTML(w.name)} (${formatRupiah(computeWalletBalance(w.id), false)})</option>`
+      ).join("");
+      document.getElementById("tx-wallet-select").innerHTML = wOptions;
+      document.getElementById("tx-to-wallet-select").innerHTML = wOptions;
+      if (appState.wallets.length > 1) {
+        document.getElementById("tx-to-wallet-select").selectedIndex = 1;
+      }
+
+      selectTxType("expense");
+      openModal("tx-modal");
+    }
+
+    function selectTxType(type) {
+      formTxType = type;
+
+      document.querySelectorAll(".tx-type-tab").forEach(btn => {
+        const isActive = btn.dataset.txtype === type;
+        let activeClass = "bg-slate-900 text-white shadow-sm";
+        if (isActive && type === "expense") activeClass = "bg-rose-600 text-white shadow-sm";
+        if (isActive && type === "income") activeClass = "bg-emerald-600 text-white shadow-sm";
+        if (isActive && type === "transfer") activeClass = "bg-sky-600 text-white shadow-sm";
+
+        btn.className = `tx-type-tab py-2.5 rounded-xl text-xs font-bold transition-all ${
+          isActive ? activeClass : "text-slate-500 hover:text-slate-700"
+        }`;
+      });
+
+      const catGroup = document.getElementById("tx-category-group");
+      const clsGroup = document.getElementById("tx-classification-group");
+      const toWalletGroup = document.getElementById("tx-to-wallet-group");
+      const walletLabel = document.getElementById("tx-wallet-label");
+
+      if (type === "transfer") {
+        catGroup.classList.add("hidden");
+        clsGroup.classList.add("hidden");
+        toWalletGroup.classList.remove("hidden");
+        walletLabel.textContent = "Dari Dompet";
+      } else {
+        catGroup.classList.remove("hidden");
+        toWalletGroup.classList.add("hidden");
+        walletLabel.textContent = "Dompet";
+
+        if (type === "expense") {
+          clsGroup.classList.remove("hidden");
+          formSelectedCategory = EXPENSE_CATEGORIES[0].name;
+          selectClassification(EXPENSE_CATEGORIES[0].defaultCls);
+        } else {
+          clsGroup.classList.add("hidden");
+          formSelectedCategory = INCOME_CATEGORIES[0].name;
+        }
+        renderTxCategoryGrid();
+      }
+      lucide.createIcons();
+    }
+
+    function renderTxCategoryGrid() {
+      const list = formTxType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const grid = document.getElementById("tx-category-grid");
+      grid.innerHTML = list.map(cat => {
+        const isSelected = formSelectedCategory === cat.name;
+        return `
+          <button
+            type="button"
+            onclick="window.kasku.selectCategory('${escapeHTML(cat.name)}')"
+            class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition-all ${
+              isSelected
+                ? "border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-600"
+                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+            }"
+          >
+            <i data-lucide="${cat.icon}" class="w-4 h-4 shrink-0" style="color: ${cat.color}"></i>
+            <span class="text-xs font-semibold truncate">${escapeHTML(cat.name)}</span>
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function selectCategory(catName) {
+      formSelectedCategory = catName;
+      if (formTxType === "expense") {
+        const found = EXPENSE_CATEGORIES.find(c => c.name === catName);
+        if (found && found.defaultCls) selectClassification(found.defaultCls);
+      }
+      renderTxCategoryGrid();
+    }
+
+    function selectClassification(cls) {
+      formSelectedClassification = cls;
+      document.querySelectorAll(".tx-cls-btn").forEach(btn => {
+        const isActive = btn.dataset.cls === cls;
+        btn.className = `tx-cls-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all text-center ${
+          isActive
+            ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600"
+            : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+        }`;
+      });
+    }
+
+    function addQuickAmount(delta) {
+      const input = document.getElementById("tx-amount-input");
+      const next = parseRupiahInput(input.value) + delta;
+      input.value = next.toLocaleString("id-ID");
+    }
+
+    function clearTxAmount() {
+      document.getElementById("tx-amount-input").value = "";
+    }
+
+    async function handleTxSubmit(e) {
+      e.preventDefault();
+      if (isSubmittingTx || !currentUser) return;
+
+      const errEl = document.getElementById("tx-error-msg");
+      const submitBtn = document.getElementById("tx-submit-btn");
+      errEl.classList.add("hidden");
+
+      const amount = parseRupiahInput(document.getElementById("tx-amount-input").value);
+      const walletId = document.getElementById("tx-wallet-select").value;
+      const toWalletId = formTxType === "transfer" ? document.getElementById("tx-to-wallet-select").value : null;
+      const date = document.getElementById("tx-date-input").value;
+      const note = document.getElementById("tx-note-input").value.trim();
+      const category = formTxType === "transfer" ? "Transfer" : formSelectedCategory;
+
+      // VALIDASI KETAT SEBELUM SIMPAN
+      if (!Number.isFinite(amount) || amount <= 0) {
+        errEl.textContent = "Nominal wajib berupa angka lebih besar dari Rp 0.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!walletId || !getWalletById(walletId)) {
+        errEl.textContent = "Dompet asal wajib dipilih.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!category) {
+        errEl.textContent = "Kategori wajib diisi.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        errEl.textContent = "Tanggal transaksi wajib valid.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (formTxType === "transfer") {
+        if (appState.wallets.length < 2) {
+          errEl.textContent = "Diperlukan minimal 2 dompet untuk melakukan transfer.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (!toWalletId || walletId === toWalletId) {
+          errEl.textContent = "Dompet tujuan tidak boleh sama dengan dompet asal.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+      }
+
+      isSubmittingTx = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
+
+      try {
+        const txPayload = {
+          type: formTxType,
+          amount,
+          category,
+          classification: formTxType === "expense" ? formSelectedClassification : null,
+          walletId,
+          toWalletId,
+          date,
+          note,
+          createdByEmail: currentUser.email,
+          createdByUid: currentUser.uid,
+          createdByName: currentUser.name
+        };
+
+        if (IS_CLOUD_MODE && fbDb) {
+          await addDoc(collection(fbDb, ...WORKSPACE_ROOT, "transactions"), {
+            ...txPayload,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          appState.transactions.unshift({
+            id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            ...txPayload,
+            createdAtMs: Date.now()
+          });
+          saveDemoState();
+        }
+
+        // Arahkan filter bulan ke bulan transaksi baru agar langsung terlihat
+        const [yr, mo] = date.split("-");
+        selectedYear = Number(yr);
+        selectedMonth = Number(mo) - 1;
+        updateMonthLabel();
+
+        closeModal("tx-modal");
+        renderCurrentView();
+        showToast("Transaksi berhasil dicatat!", "success");
+      } catch (err) {
+        console.error("Gagal menyimpan transaksi:", err);
+        errEl.textContent = "Gagal menyimpan transaksi ke server. Periksa koneksi & Firestore Rules.";
+        errEl.classList.remove("hidden");
+      } finally {
+        isSubmittingTx = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Simpan Transaksi";
+      }
+    }
+
+    /********************************************************************
+     * OPERASI CRUD DOMPET, BUDGET, GOALS & HAPUS TRANSAKSI
+     ********************************************************************/
+    function openWalletModal() {
+      document.getElementById("wallet-form").reset();
+      openModal("wallet-modal");
+    }
+
+    async function handleAddWallet(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById("wallet-name-input").value.trim();
+      const type = document.getElementById("wallet-type-input").value;
+      const initialBalance = parseRupiahInput(document.getElementById("wallet-balance-input").value);
+      if (!name) return;
+
+      try {
+        if (IS_CLOUD_MODE && fbDb) {
+          await addDoc(collection(fbDb, ...WORKSPACE_ROOT, "wallets"), {
+            name,
+            type,
+            initialBalance,
+            createdByEmail: currentUser.email,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          appState.wallets.push({
+            id: `w_${Date.now()}`,
+            name,
+            type,
+            initialBalance
+          });
+          saveDemoState();
+          renderCurrentView();
+        }
+        closeModal("wallet-modal");
+        showToast(`Dompet "${name}" ditambahkan!`, "success");
+      } catch (err) {
+        console.error("Gagal tambah dompet:", err);
+        showToast("Gagal menambahkan dompet.", "error");
+      }
+    }
+
+    function openEditWalletModal(walletId) {
+      const w = getWalletById(walletId);
+      if (!w) return;
+      document.getElementById("edit-wallet-id").value = w.id;
+      document.getElementById("edit-wallet-name").textContent = w.name;
+      document.getElementById("edit-wallet-balance").value =
+        w.initialBalance > 0 ? Number(w.initialBalance).toLocaleString("id-ID") : "";
+      openModal("edit-wallet-modal");
+    }
+
+    async function handleEditWalletBalance(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const id = document.getElementById("edit-wallet-id").value;
+      const initialBalance = parseRupiahInput(document.getElementById("edit-wallet-balance").value);
+
+      try {
+        if (IS_CLOUD_MODE && fbDb) {
+          await updateDoc(doc(fbDb, ...WORKSPACE_ROOT, "wallets", id), {
+            initialBalance,
+            updatedByEmail: currentUser.email,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          const w = getWalletById(id);
+          if (w) w.initialBalance = initialBalance;
+          saveDemoState();
+          renderCurrentView();
+        }
+        closeModal("edit-wallet-modal");
+        showToast("Saldo awal dompet diperbarui!", "success");
+      } catch (err) {
+        console.error("Gagal ubah saldo awal:", err);
+        showToast("Gagal memperbarui saldo awal.", "error");
+      }
+    }
+
+    function confirmDeleteWallet(walletId) {
+      const w = getWalletById(walletId);
+      if (!w) return;
+      showConfirmModal(
+        "Hapus Dompet?",
+        `Dompet "${w.name}" akan dihapus dari daftar. Riwayat transaksi lama tidak akan hilang.`,
+        "Hapus Dompet",
+        true,
+        async () => {
+          try {
+            if (IS_CLOUD_MODE && fbDb) {
+              await deleteDoc(doc(fbDb, ...WORKSPACE_ROOT, "wallets", walletId));
+            } else {
+              appState.wallets = appState.wallets.filter(item => item.id !== walletId);
+              saveDemoState();
+              renderCurrentView();
+            }
+            showToast("Dompet dihapus.", "info");
+          } catch (err) {
+            console.error("Gagal hapus dompet:", err);
+            showToast("Gagal menghapus dompet.", "error");
+          }
+        }
+      );
+    }
+
+    function openBudgetModal(catName, currentLimit) {
+      document.getElementById("budget-category-hidden").value = catName;
+      document.getElementById("budget-category-label").textContent = catName;
+      document.getElementById("budget-amount-input").value =
+        currentLimit > 0 ? Number(currentLimit).toLocaleString("id-ID") : "";
+      openModal("budget-modal");
+    }
+
+    async function handleEditBudget(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const catName = document.getElementById("budget-category-hidden").value;
+      const limit = parseRupiahInput(document.getElementById("budget-amount-input").value);
+
+      try {
+        if (IS_CLOUD_MODE && fbDb) {
+          await setDoc(doc(fbDb, ...WORKSPACE_ROOT, "budgets", budgetDocId(catName)), {
+            category: catName,
+            limit,
+            updatedByEmail: currentUser.email,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } else {
+          appState.budgets[catName] = limit;
+          saveDemoState();
+          renderCurrentView();
+        }
+        closeModal("budget-modal");
+        showToast(`Budget "${catName}" disimpan!`, "success");
+      } catch (err) {
+        console.error("Gagal simpan budget:", err);
+        showToast("Gagal menyimpan batas budget.", "error");
+      }
+    }
+
+    function openNewGoalModal() {
+      document.getElementById("new-goal-form").reset();
+      openModal("new-goal-modal");
+    }
+
+    async function handleCreateGoal(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById("new-goal-name").value.trim();
+      const targetAmount = parseRupiahInput(document.getElementById("new-goal-target").value);
+      const currentAmount = parseRupiahInput(document.getElementById("new-goal-current").value);
+      if (!name || targetAmount <= 0) return;
+
+      try {
+        if (IS_CLOUD_MODE && fbDb) {
+          await addDoc(collection(fbDb, ...WORKSPACE_ROOT, "goals"), {
+            name,
+            targetAmount,
+            currentAmount,
+            createdByEmail: currentUser.email,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          appState.goals.push({
+            id: `g_${Date.now()}`,
+            name,
+            targetAmount,
+            currentAmount
+          });
+          saveDemoState();
+          renderCurrentView();
+        }
+        closeModal("new-goal-modal");
+        showToast(`Target "${name}" dibuat!`, "success");
+      } catch (err) {
+        console.error("Gagal membuat target:", err);
+        showToast("Gagal membuat target tabungan.", "error");
+      }
+    }
+
+    function openGoalTopupModal(goalId) {
+      const g = appState.goals.find(item => item.id === goalId);
+      if (!g) return;
+      document.getElementById("goal-topup-id").value = g.id;
+      document.getElementById("goal-topup-name").textContent = g.name;
+      document.getElementById("goal-topup-amount").value = "";
+      openModal("goal-topup-modal");
+    }
+
+    async function handleGoalTopup(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const id = document.getElementById("goal-topup-id").value;
+      const addAmt = parseRupiahInput(document.getElementById("goal-topup-amount").value);
+      const goal = appState.goals.find(g => g.id === id);
+      if (!goal || addAmt <= 0) return;
+
+      try {
+        if (IS_CLOUD_MODE && fbDb) {
+          // Menggunakan atomic increment() agar aman jika 2 user alokasi dana bersamaan
+          await updateDoc(doc(fbDb, ...WORKSPACE_ROOT, "goals", id), {
+            currentAmount: increment(addAmt),
+            updatedByEmail: currentUser.email,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          goal.currentAmount = (Number(goal.currentAmount) || 0) + addAmt;
+          saveDemoState();
+          renderCurrentView();
+        }
+        closeModal("goal-topup-modal");
+        showToast(`Berhasil alokasi ${formatRupiah(addAmt, false)} ke "${goal.name}"!`, "success");
+      } catch (err) {
+        console.error("Gagal alokasi dana target:", err);
+        showToast("Gagal menambahkan dana ke target.", "error");
+      }
+    }
+
+    function confirmDeleteGoal(goalId) {
+      const g = appState.goals.find(item => item.id === goalId);
+      if (!g) return;
+      showConfirmModal(
+        "Hapus Target Tabungan?",
+        `Target "${g.name}" akan dihapus permanen.`,
+        "Hapus",
+        true,
+        async () => {
+          try {
+            if (IS_CLOUD_MODE && fbDb) {
+              await deleteDoc(doc(fbDb, ...WORKSPACE_ROOT, "goals", goalId));
+            } else {
+              appState.goals = appState.goals.filter(item => item.id !== goalId);
+              saveDemoState();
+              renderCurrentView();
+            }
+            showToast("Target tabungan dihapus.", "info");
+          } catch (err) {
+            console.error("Gagal hapus target:", err);
+            showToast("Gagal menghapus target.", "error");
+          }
+        }
+      );
+    }
+
+    function confirmDeleteTx(txId) {
+      showConfirmModal(
+        "Hapus Transaksi?",
+        "Menghapus transaksi akan langsung menghitung ulang saldo dompet dan seluruh grafik analisis untuk kedua user.",
+        "Hapus Transaksi",
+        true,
+        async () => {
+          try {
+            if (IS_CLOUD_MODE && fbDb) {
+              await deleteDoc(doc(fbDb, ...WORKSPACE_ROOT, "transactions", txId));
+            } else {
+              appState.transactions = appState.transactions.filter(t => t.id !== txId);
+              saveDemoState();
+              renderCurrentView();
+            }
+            showToast("Transaksi berhasil dihapus.", "info");
+          } catch (err) {
+            console.error("Gagal hapus transaksi:", err);
+            showToast("Gagal menghapus transaksi.", "error");
+          }
+        }
+      );
+    }
+
+    function confirmResetDemoSample() {
+      showConfirmModal(
+        "Muat Ulang Data Contoh?",
+        "Data simulasi saat ini akan dikembalikan ke contoh transaksi 2 user bulan berjalan.",
+        "Muat Contoh",
+        false,
+        () => {
+          appState = createDemoSampleWorkspace();
+          saveDemoState();
+          const now = new Date();
+          selectedYear = now.getFullYear();
+          selectedMonth = now.getMonth();
+          updateMonthLabel();
+          renderCurrentView();
+          showToast("Data contoh 2 user dimuat ulang!", "success");
+        }
+      );
+    }
+
+    function confirmClearDemoAll() {
+      showConfirmModal(
+        "Kosongkan Data Demo?",
+        "Semua transaksi, budget, dan target simulasi akan dikosongkan (menyisakan 3 dompet default bersaldo Rp 0).",
+        "Kosongkan",
+        true,
+        () => {
+          appState = {
+            wallets: [
+              { id: "w_tunai", name: "Tunai", type: "cash", initialBalance: 0 },
+              { id: "w_bca", name: "BCA", type: "bank", initialBalance: 0 },
+              { id: "w_gopay", name: "GoPay", type: "ewallet", initialBalance: 0 }
+            ],
+            transactions: [],
+            budgets: {},
+            goals: []
+          };
+          saveDemoState();
+          renderCurrentView();
+          showToast("Data demo telah dikosongkan.", "info");
+        }
+      );
+    }
+
+    /********************************************************************
+     * MODAL KONFIRMASI & TOAST
+     ********************************************************************/
+    function showConfirmModal(title, message, okText, isDanger, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+
+      const okBtn = document.getElementById("confirm-ok-btn");
+      okBtn.textContent = okText;
+      okBtn.className = `flex-1 py-2.5 rounded-xl text-white text-xs font-bold transition-colors ${
+        isDanger ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"
+      }`;
+
+      const iconWrap = document.getElementById("confirm-icon-wrap");
+      iconWrap.className = `w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+        isDanger ? "bg-rose-100 text-rose-600" : "bg-emerald-100 text-emerald-700"
+      }`;
+
+      pendingConfirmAction = onConfirm;
+      okBtn.onclick = async () => {
+        closeModal("confirm-modal");
+        if (typeof pendingConfirmAction === "function") {
+          await pendingConfirmAction();
+        }
+      };
+
+      openModal("confirm-modal");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colorClass = type === "error"
+        ? "bg-rose-600 text-white"
+        : type === "info"
+          ? "bg-slate-800 text-white"
+          : "bg-emerald-700 text-white";
+
+      toast.className = `animate-slide-up pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 ${colorClass}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    /********************************************************************
+     * EKSPOS HANDLER KE WINDOW & BOOTSTRAP APLIKASI
+     ********************************************************************/
+    window.kasku = {
+      demoLogin,
+      handleLogout,
+      switchTab,
+      changeMonth,
+      togglePrivacy,
+      setBarChartMode,
+      setTxTypeFilter,
+      renderTransactionsTab,
+      exportToCSV,
+      openModal,
+      closeModal,
+      openTxModal,
+      selectTxType,
+      selectCategory,
+      selectClassification,
+      formatAmountInput,
+      addQuickAmount,
+      clearTxAmount,
+      openWalletModal,
+      openEditWalletModal,
+      confirmDeleteWallet,
+      openBudgetModal,
+      openNewGoalModal,
+      openGoalTopupModal,
+      confirmDeleteGoal,
+      confirmDeleteTx,
+      initializeDefaultCloudWorkspace,
+      confirmResetDemoSample,
+      confirmClearDemoAll
+    };
+
+    function bindStaticEventListeners() {
+      document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
+      document.getElementById("tx-form").addEventListener("submit", handleTxSubmit);
+      document.getElementById("wallet-form").addEventListener("submit", handleAddWallet);
+      document.getElementById("edit-wallet-form").addEventListener("submit", handleEditWalletBalance);
+      document.getElementById("budget-form").addEventListener("submit", handleEditBudget);
+      document.getElementById("new-goal-form").addEventListener("submit", handleCreateGoal);
+      document.getElementById("goal-topup-form").addEventListener("submit", handleGoalTopup);
+
+      // Toggle lihat/sembunyikan password di halaman login
+      document.getElementById("toggle-password-btn").addEventListener("click", () => {
+        const inp = document.getElementById("login-password");
+        const isPwd = inp.type === "password";
+        inp.type = isPwd ? "text" : "password";
+        document.getElementById("toggle-password-btn").innerHTML =
+          `<i data-lucide="${isPwd ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+      });
+
+      // Tutup modal saat klik area backdrop
+      [
+        "tx-modal", "wallet-modal", "edit-wallet-modal",
+        "budget-modal", "goal-topup-modal", "new-goal-modal", "confirm-modal"
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("click", (e) => {
+          if (e.target === el) closeModal(id);
+        });
+      });
+
+      // Sinkronisasi antar tab browser pada Mode Simulasi
+      if (!IS_CLOUD_MODE) {
+        window.addEventListener("storage", (e) => {
+          if (e.key === DEMO_STORAGE_KEY && currentUser) {
+            loadDemoState();
+            renderCurrentView();
+          }
+        });
+      }
+    }
+
+    function initApp() {
+      bindStaticEventListeners();
+
+      if (IS_CLOUD_MODE) {
+        try {
+          fbApp = initializeApp(FIREBASE_CONFIG);
+          fbAuth = getAuth(fbApp);
+          fbDb = getFirestore(fbApp);
+
+          onAuthStateChanged(fbAuth, (user) => {
+            if (user) {
+              currentUser = resolveUserProfile(user.email, user.uid);
+              enterAppShell();
+              startCloudListeners();
+            } else {
+              clearCloudListeners();
+              currentUser = null;
+              showLoginScreen();
+            }
+          });
+        } catch (err) {
+          console.error("Gagal inisialisasi Firebase:", err);
+          showLoginScreen();
+          showLoginError("Konfigurasi Firebase tidak valid. Periksa kembali isi FIREBASE_CONFIG pada kode.");
+        }
+      } else {
+        // Mode Preview Simulasi 2 User
+        try {
+          const savedSession = localStorage.getItem(DEMO_SESSION_KEY);
+          if (savedSession) {
+            const parsed = JSON.parse(savedSession);
+            if (parsed && parsed.email) {
+              currentUser = resolveUserProfile(parsed.email, parsed.uid);
+              loadDemoState();
+              enterAppShell();
+              return;
+            }
+          }
+        } catch (_) {}
+        showLoginScreen();
+      }
+    }
+
+    // Jalankan aplikasi saat DOM siap
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
